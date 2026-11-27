@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CalendarDays, ShieldCheck, Headphones, Music, Music2 } from 'lucide-react';
 import PageHero from './PageHero';
 import { heroImages, rentalsData } from '../assets/pagesData';
+import RentalForm from './RentalForm';
 
 const features = [
   { title: 'Flexible Rental Periods', text: 'Rent for days, weeks or months.', icon: CalendarDays },
@@ -71,9 +72,7 @@ const Rentals = ({ setActivePage }: RentalsProps) => {
         </div>
 
         {selected && (
-          <p className="text-sm text-purple-700 font-semibold text-center">
-            Selected: {selected.name} (online booking coming soon)
-          </p>
+          <RentalForm key={selected.id} instrument={selected} onClose={()=>setSelectedId(null)}/>
         )}
 
         {/*bottom banner*/}

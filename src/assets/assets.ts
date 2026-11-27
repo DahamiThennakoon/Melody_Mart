@@ -86,3 +86,8 @@ export const instrumentsData: InstrumentItem[]=[
     image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8G3uHAYEvi4nwm6KisSjPV0sxfD7iaN8Ui5Oz0eyhjQ&s=10',
   }
 ];
+
+// booked dates for item id
+export const bookedDates: Record<number, { start: string; end: string }[]> = {
+  1: [{ start: '2026-12-05', end: '2026-12-07' }],
+};
