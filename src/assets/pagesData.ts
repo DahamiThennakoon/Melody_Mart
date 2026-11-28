@@ -30,10 +30,10 @@ export const rentalsData = [
 ];
 
 export const buySellData = [
-  { id: 4, name: 'Fender Stratocaster', category: 'Guitars', price: 120000, image: stratocasterImg },
-  { id: 3, name: 'Yamaha PSR-E373', category: 'Keyboards', price: 68000, image: keyboard },
-  { id: 2, name: 'Stentor Violin', category: 'Violins', price: 95000, image: violin },
-  { id: 1, name: 'Yamaha Alto Saxophone', category: 'Wind Instruments', price: 110000, image: saxophoneImg },
+  { id: 4, name: 'Fender Stratocaster', category: 'Guitars', price: 120000, condition: 'Used - Like New', location: 'Colombo', image: stratocasterImg },
+  { id: 3, name: 'Yamaha PSR-E373', category: 'Keyboards', price: 68000, condition: 'Pre-Owned', location: 'Kandy', image: keyboard },
+  { id: 2, name: 'Stentor Violin', category: 'Violins', price: 95000, condition: 'Used - Good', location: 'Kurunegala',  image: violin },
+  { id: 1, name: 'Yamaha Alto Saxophone', category: 'Wind Instruments', price: 110000, condition: 'Pre-Owned', location: 'Galle', image: saxophoneImg },
 ];
 
 export const dealsData = [

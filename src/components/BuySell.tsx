@@ -5,6 +5,8 @@ import { heroImages, buySellData } from '../assets/pagesData';
 import useListings, { resizeImage } from '../hooks/useListings';
 import type { WishlistApi } from '../hooks/useWishlist';
 import type { CartApi } from '../hooks/useCart';
+import { MapPin } from 'lucide-react';
+
 
 const categories = [
   { name: 'All', icon: Sparkles },
@@ -51,7 +53,7 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
   }, [preview]);
 
   // User listings are shown together with the demo items
-  const allItems: { id: number; name: string; category: string; price: number; image: string; description?: string }[] =
+  const allItems: { id: number; name: string; category: string; price: number; image: string; description?: string; condition?: string; location?: string }[] =
     [...listings, ...buySellData];
 
   const filtered = allItems
@@ -197,6 +199,9 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
                     key={item.id}
                     className="relative bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between"
                   >
+                    <span className="absolute top-3.5 left-3.5 bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full z-10">
+                      {item.condition || 'Pre-Owned'}
+                    </span>
                     <button
                       onClick={() =>
                         toggleWishlist({ key: `buy-${item.id}`, name: item.name, price: item.price, image: item.image })
@@ -210,6 +215,10 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
                     </div>
                     <div>
                       <h2 className="text-sm font-bold text-gray-900 truncate">{item.name}</h2>
+                       <p className="flex items-center gap-1 text-xs text-gray-500 mt-1">
+                        <MapPin className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                        <span>{item.location || 'Sri Lanka'}</span>
+                      </p>
                       <p className="text-sm font-bold text-purple-700 mt-1">Rs. {item.price.toLocaleString()}</p>
                       {openId === item.id && (
                         <div className="text-xs text-gray-500 mt-1">
