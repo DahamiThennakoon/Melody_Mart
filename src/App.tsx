@@ -17,6 +17,7 @@ import useCart from "./hooks/useCart";
 import Footer from "./components/Footer";
 import Features from "./components/Features";
 import Categories from "./components/Categories";
+import PopularInstruments from "./components/PopularInstruments";
 
 const App = ()=> {
     const [activePage, setActivePage] = useState('Header');
@@ -34,6 +35,7 @@ const App = ()=> {
            <Header setActivePage={setActivePage}/>
            <Features/>
            <Categories setActivePage={setActivePage} setCategory={setCategory}/>
+           <PopularInstruments setActivePage={setActivePage} setCategory={setCategory}/>
         </>
       )}
       {activePage === 'Instruments' && <Instruments initialCategory={category} wishlistApi={wishlistApi} cartApi={cartApi}/>}

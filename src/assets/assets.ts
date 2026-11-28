@@ -73,7 +73,7 @@ export const instrumentsData: InstrumentItem[]=[
     category: 'Drums & Percussion',
     price: 315000,
     oldPrice: null,
-    popular: false,
+    popular: true,
     image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNomrNl6Ln7bU7vY-fJnmN1kgF5p321tvhdm-Nu23wMQ&s=10',
   },
   {
@@ -82,7 +82,7 @@ export const instrumentsData: InstrumentItem[]=[
     category: 'Violins',
     price: 75000,
     oldPrice: null,
-    popular: false,
+    popular: true,
     image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8G3uHAYEvi4nwm6KisSjPV0sxfD7iaN8Ui5Oz0eyhjQ&s=10',
   }
 ];
