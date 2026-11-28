@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import {assets} from '../assets/assets'
+import { Heart } from 'lucide-react';
 
 interface SearchbarProps{
     setActivePage: (page: string) => void;
+    wishlistCount: number;
+    cartCount: number;
 }
 
-const Searchbar = ({setActivePage}:SearchbarProps) => {
+const Searchbar = ({setActivePage, wishlistCount, cartCount}:SearchbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
 const handleLoginClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
@@ -44,7 +47,18 @@ const handleSignupClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
 
         {/*Cart and Login*/}
         <div className='flex gap-4'>
-            <img src={assets.cart_icon} alt="" className='w-8 invert'/>
+            <button onClick={() => setActivePage('Wishlist')} className='relative cursor-pointer'>
+                <Heart className='w-6 h-6'/>
+                {wishlistCount > 0 && (
+                    <span className='absolute -top-1 -right-2 bg-red-500 text-[10px] rounded-full px-1.5'>{wishlistCount}</span>
+                )}
+            </button>
+            <button onClick={() => setActivePage('Cart')} className='relative cursor-pointer' aria-label='Cart'>
+                <img src={assets.cart_icon} alt="" className='w-8 invert'/>
+                {cartCount > 0 && (
+                    <span className='absolute -top-1 -right-2 bg-red-500 text-[10px] rounded-full px-1.5'>{cartCount}</span>
+                )}
+            </button>
             <div className='relative'>
                 <button onClick={() => setIsOpen(!isOpen)} className='hidden md:flex items-center gap-2 bg-purple-500 px-5 py-1.5 text-base font-medium rounded-full'>
                     <span>Login</span>

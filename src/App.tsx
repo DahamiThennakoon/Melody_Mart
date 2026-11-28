@@ -9,23 +9,45 @@ import LoginPage from "./components/LoginPage";
 import Searchbar from "./components/Searchbar";
 import Navbar from "./components/Navbar";
 import RegisterPage from "./components/RegisterPage";
+import Wishlist from "./components/Wishlist";
+import Cart from "./components/Cart";
+import Checkout from "./components/Checkout";
+import useWishlist from "./hooks/useWishlist";
+import useCart from "./hooks/useCart";
+import Footer from "./components/Footer";
+import Features from "./components/Features";
+import Categories from "./components/Categories";
 
 const App = ()=> {
     const [activePage, setActivePage] = useState('Header');
+    const [category, setCategory] = useState('All');
+    const wishlistApi = useWishlist();
+    const cartApi = useCart();
 
   return (
     <div className = 'w-full overflow-hidden'>
-      <Searchbar setActivePage={setActivePage}/>
-      <Navbar activePage={activePage} setActivePage = {setActivePage}/>
+      <Searchbar setActivePage={setActivePage} wishlistCount={wishlistApi.wishlist.length} cartCount={cartApi.count}/>
+      <Navbar activePage={activePage} setActivePage = {setActivePage} setCategory={setCategory}/>
 
-      {activePage === 'Header' && <Header/>}
-      {activePage === 'Instruments' && <Instruments/>}
+      {activePage === 'Header' && (
+        <>
+           <Header setActivePage={setActivePage}/>
+           <Features/>
+           <Categories setActivePage={setActivePage} setCategory={setCategory}/>
+        </>
+      )}
+      {activePage === 'Instruments' && <Instruments initialCategory={category} wishlistApi={wishlistApi} cartApi={cartApi}/>}
       {activePage === 'Rentals' && <Rentals setActivePage={setActivePage}/>}
-      {activePage === 'BuySell' && <BuySell setActivePage={setActivePage}/>}
-      {activePage === 'Deals' && <Deals setActivePage={setActivePage}/>}
+      {activePage === 'BuySell' && <BuySell setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi}/>}
+      {activePage === 'Deals' && <Deals setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi}/>}
       {activePage === 'About' && <About setActivePage={setActivePage}/>}
+      {activePage === 'Wishlist' && <Wishlist setActivePage={setActivePage} wishlistApi={wishlistApi}/>}
+      {activePage === 'Cart' && <Cart setActivePage={setActivePage} cartApi={cartApi}/>}
+      {activePage === 'Checkout' && <Checkout setActivePage={setActivePage} cartApi={cartApi}/>}
       {activePage === 'Login' && <LoginPage/>}
       {activePage === 'Signup' && <RegisterPage setActivePage={setActivePage}/>}
+      
+      <Footer setActivePage={setActivePage}/>
     </div>
   )
 }

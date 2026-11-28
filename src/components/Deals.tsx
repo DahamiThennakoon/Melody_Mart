@@ -2,22 +2,22 @@ import { useState } from 'react';
 import { Heart, Gift, ArrowRight } from 'lucide-react';
 import PageHero from './PageHero';
 import { heroImages, dealsData } from '../assets/pagesData';
+import type { WishlistApi } from '../hooks/useWishlist';
+import type { CartApi } from '../hooks/useCart';
 
 const tabs = ['All', 'Discounts', 'Rental Offers', 'Bundle Deals'];
 
 interface DealsProps {
   setActivePage: (page: string) => void;
+  wishlistApi: WishlistApi;
+  cartApi: CartApi;
 }
 
-const Deals = ({ setActivePage }: DealsProps) => {
+const Deals = ({ setActivePage, wishlistApi, cartApi }: DealsProps) => {
+  const { addToCart, getQty } = cartApi;
+  // shared wishlist from App.tsx
+  const { toggleWishlist, isLiked } = wishlistApi;
   const [activeTab, setActiveTab] = useState('All');
-  const [wishlist, setWishlist] = useState<number[]>([]);
-
-  const toggleWishlist = (id: number) => {
-    setWishlist((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
 
   const filtered = dealsData.filter((item) => activeTab === 'All' || item.type === activeTab);
 
@@ -54,7 +54,7 @@ const Deals = ({ setActivePage }: DealsProps) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((item) => {
-            // discount % eka price walin calculate wenawa
+            // calculate the discount % from the two prices
             const discount = Math.round(((item.oldPrice - item.price) / item.oldPrice) * 100);
             return (
               <div key={item.id} className="relative bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition text-center">
@@ -62,10 +62,12 @@ const Deals = ({ setActivePage }: DealsProps) => {
                   -{discount}%
                 </span>
                 <button
-                  onClick={() => toggleWishlist(item.id)}
+                  onClick={() =>
+                    toggleWishlist({ key: `deal-${item.id}`, name: item.name, price: item.price, image: item.image })
+                  }
                   className="absolute top-4 right-4 text-gray-400 hover:text-red-500 z-10 cursor-pointer"
                 >
-                  <Heart className={`w-5 h-5 ${wishlist.includes(item.id) ? 'fill-red-500 text-red-500' : ''}`} />
+                  <Heart className={`w-5 h-5 ${isLiked(`deal-${item.id}`) ? 'fill-red-500 text-red-500' : ''}`} />
                 </button>
                 <div className="h-44 flex items-center justify-center my-3">
                   <img src={item.image} alt={item.name} className="h-full w-full object-contain hover:scale-105 transition duration-300" />
@@ -76,10 +78,12 @@ const Deals = ({ setActivePage }: DealsProps) => {
                   <span className="text-lg font-bold text-gray-900">Rs. {item.price.toLocaleString()}</span>
                 </div>
                 <button
-                  onClick={() => setActivePage('Instruments')}
+                  onClick={() =>
+                    addToCart({ key: `deal-${item.id}`, name: item.name, price: item.price, image: item.image, maxQty: 10 })
+                  }
                   className="mt-4 px-8 bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 rounded-full cursor-pointer"
                 >
-                  Shop Now
+                  {getQty(`deal-${item.id}`) > 0 ? `In Cart (${getQty(`deal-${item.id}`)})` : 'Add to Cart'}
                 </button>
               </div>
             );

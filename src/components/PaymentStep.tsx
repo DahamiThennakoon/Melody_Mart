@@ -5,6 +5,7 @@ export type PaymentMethod = 'card' | 'bank';
 
 interface PaymentStepProps {
   amount: number;
+  label?: string;
   onBack: () => void;
   onComplete: (method: PaymentMethod, receipt: File | null) => void;
 }
@@ -12,7 +13,7 @@ interface PaymentStepProps {
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 
-const PaymentStep = ({ amount, onBack, onComplete }: PaymentStepProps) => {
+const PaymentStep = ({ amount, label = 'Advance to pay', onBack, onComplete }: PaymentStepProps) => {
   const [method, setMethod] = useState<PaymentMethod>('card');
   const [receipt, setReceipt] = useState<File | null>(null);
   const [error, setError] = useState('');
@@ -51,7 +52,7 @@ const PaymentStep = ({ amount, onBack, onComplete }: PaymentStepProps) => {
       </button>
 
       <div className="flex justify-between bg-purple-50 rounded-2xl p-4 text-sm font-bold text-purple-700">
-        <span>Advance to pay</span>
+        <span>{label}</span>
         <span>Rs. {amount.toLocaleString()}</span>
       </div>
 
@@ -95,7 +96,7 @@ const PaymentStep = ({ amount, onBack, onComplete }: PaymentStepProps) => {
         onClick={handlePay}
         className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold text-sm shadow-lg cursor-pointer"
       >
-        {method === 'card' ? 'Pay with Card (Demo)' : 'Submit Receipt'}
+        {method === 'card' ? 'Pay with Card' : 'Submit Receipt'}
       </button>
     </div>
   );

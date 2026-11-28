@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ShoppingCart, Tag, Search, Heart, Handshake, Sparkles, Guitar, Keyboard, Drum, Music2, Wind, Music } from 'lucide-react';
 import PageHero from './PageHero';
 import { heroImages, buySellData } from '../assets/pagesData';
+import type { WishlistApi } from '../hooks/useWishlist';
+import type { CartApi } from '../hooks/useCart';
 
 const categories = [
   { name: 'All', icon: Sparkles },
@@ -18,22 +20,20 @@ const inputClass =
 
 interface BuySellProps {
   setActivePage: (page: string) => void;
+  wishlistApi: WishlistApi;
+  cartApi: CartApi;
 }
 
-const BuySell = ({ setActivePage }: BuySellProps) => {
+const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
+  const { addToCart, getQty } = cartApi;
+  // Shared wishlist from App.tsx
+  const { toggleWishlist, isLiked } = wishlistApi;
   const [tab, setTab] = useState<'buy' | 'sell'>('buy');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('newest');
-  const [wishlist, setWishlist] = useState<number[]>([]);
   const [openId, setOpenId] = useState<number | null>(null);
   const [message, setMessage] = useState('');
-
-  const toggleWishlist = (id: number) => {
-    setWishlist((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
 
   const filtered = buySellData
     .filter(
@@ -140,10 +140,12 @@ const BuySell = ({ setActivePage }: BuySellProps) => {
                     className="relative bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between"
                   >
                     <button
-                      onClick={() => toggleWishlist(item.id)}
+                      onClick={() =>
+                        toggleWishlist({ key: `buy-${item.id}`, name: item.name, price: item.price, image: item.image })
+                      }
                       className="absolute top-3.5 right-3.5 text-gray-400 hover:text-red-500 z-10 cursor-pointer"
                     >
-                      <Heart className={`w-5 h-5 ${wishlist.includes(item.id) ? 'fill-red-500 text-red-500' : ''}`} />
+                      <Heart className={`w-5 h-5 ${isLiked(`buy-${item.id}`) ? 'fill-red-500 text-red-500' : ''}`} />
                     </button>
                     <div className="h-36 flex items-center justify-center my-3">
                       <img src={item.image} alt={item.name} className="h-full w-full object-contain hover:scale-105 transition duration-300" />
@@ -159,6 +161,16 @@ const BuySell = ({ setActivePage }: BuySellProps) => {
                         className="mt-3 w-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer"
                       >
                         {openId === item.id ? 'Hide Details' : 'View Details'}
+                      </button>
+                      {/* Only one unit is available for each listing */}
+                      <button
+                        onClick={() =>
+                          addToCart({ key: `buy-${item.id}`, name: item.name, price: item.price, image: item.image, maxQty: 1 })
+                        }
+                        disabled={getQty(`buy-${item.id}`) > 0}
+                        className="mt-2 w-full border border-purple-600 text-purple-700 hover:bg-purple-50 text-xs font-semibold py-2.5 rounded-full transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {getQty(`buy-${item.id}`) > 0 ? 'In Cart' : 'Add to Cart'}
                       </button>
                     </div>
                   </div>

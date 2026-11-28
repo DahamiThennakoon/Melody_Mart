@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {Home, ChevronRight, Search, Heart, Guitar, Keyboard, Drum, Music2, Wind, Sparkles, Music} from 'lucide-react';
 import {assets, instrumentsData} from '../assets/assets'
+import type { WishlistApi } from '../hooks/useWishlist';
+import type { CartApi } from '../hooks/useCart';
 
 {/*category list*/}
 const categories = [
@@ -13,19 +15,14 @@ const categories = [
   { name: 'Others', icon: Music },
 ];
 
-const Instruments = () => {
-  {/*filter,sort and wishlist*/}
-  const [selectedCategory, setSelectedCategory] = useState('All');
+const Instruments = ({ initialCategory, wishlistApi, cartApi }: { initialCategory:string; wishlistApi: WishlistApi; cartApi: CartApi }) => {
+  const { addToCart, getQty } = cartApi;
+  // filter, sort and wishlist
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [maxPrice, setMaxPrice] = useState(500000);
   const [sortBy, setSortBy] = useState('popularity');
-  const [wishlist, setWishlist] = useState<number[]>([]);
-
-  const toggleWishlist = (id: number) => {
-    setWishlist((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  const { toggleWishlist, isLiked } = wishlistApi; // shared wishlist from App.tsx
 
   {/*Filter and sort*/}
   const filteredInstruments = instrumentsData
@@ -178,7 +175,7 @@ const Instruments = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {filteredInstruments.map((item, index) => {
               const itemId = item.id ?? index;
-              const isLiked = wishlist.includes(itemId);
+              const wishKey = `inst-${itemId}`;
               return (
                 <div
                   key={itemId}
@@ -193,12 +190,14 @@ const Instruments = () => {
 
                   {/* Wishlist Heart Icon */}
                   <button
-                    onClick={() => toggleWishlist(itemId)}
+                    onClick={() =>
+                      toggleWishlist({ key: wishKey, name: item.name, price: item.price, image: item.image })
+                    }
                     className="absolute top-3.5 right-3.5 text-gray-400 hover:text-red-500 transition z-10 cursor-pointer"
                   >
                     <Heart
                       className={`w-5 h-5 ${
-                        isLiked ? 'fill-red-500 text-red-500' : ''
+                        isLiked(wishKey) ? 'fill-red-500 text-red-500' : ''
                       }`}
                     />
                   </button>
@@ -229,8 +228,13 @@ const Instruments = () => {
                       )}
                     </div>
 
-                    <button className="mt-3 w-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer shadow-sm">
-                      Add to Cart
+                    <button
+                      onClick={() =>
+                        addToCart({ key: wishKey, name: item.name, price: item.price, image: item.image, maxQty: 10 })
+                      }
+                      className="mt-3 w-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer shadow-sm"
+                    >
+                      {getQty(wishKey) > 0 ? `In Cart (${getQty(wishKey)})` : 'Add to Cart'}
                     </button>
                   </div>
                 </div>

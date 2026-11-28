@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react'
 interface NavbarProps {
   activePage: string;
   setActivePage: (page: string) => void;
+  setCategory: (category: string) => void;
 }
 
-const Navbar = ({ activePage, setActivePage }: NavbarProps)=>{
+const Navbar = ({ activePage, setActivePage, setCategory }: NavbarProps)=>{
     const [showMobileMenu, setShowMobileMenu] = useState(false)
 useEffect(() =>{
        if(showMobileMenu){
@@ -20,6 +21,7 @@ useEffect(() =>{
 },[showMobileMenu])
     const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, pageName: string) => {
         e.preventDefault();
+        setCategory('All');
         setActivePage(pageName);
         setShowMobileMenu(false);
     };
