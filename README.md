@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# 🎵 Melody Mart
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A web app to buy, sell and rent musical instruments.
 
-Currently, two official plugins are available:
+## Features
+- Browse instruments with search, category, price and sort options
+- Rental booking form with advance calculation and booked-date check
+- Wishlist and shopping cart (saved in the browser)
+- Checkout with card (demo) or bank transfer receipt
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
+React, TypeScript, Vite, Tailwind CSS, Lucide Icons
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Getting Started
+```bash
+git clone https://github.com/DahamiThennakoon/Melody_Mart.git
+cd Melody_Mart
+npm install
+npm run dev
 ```
+Open http://localhost:5173
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Screenshots
+![Home](screenshots/home.png)
+![Instruments](screenshots/instruments.png)
+![Checkout](screenshots/checkout.png)
+
+## Project Status
+Frontend in progress. Payments are in demo mode and no data is sent to a server.
+
+## Planned
+- Backend with Node.js, Express and MongoDB
+- User registration and login
+- PayHere sandbox integration
+- Seller listings and dashboards
