@@ -43,12 +43,12 @@ const PopularInstruments = ({ setActivePage, setCategory }: PopularInstrumentsPr
         </button>
       </div>
 
-      {/* Product Grid: grid-cols-2 md:grid-cols-4 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      {/* Product Grid:f lex flex-wrap justify-center gap-6 */}
+      <div className="flex flex-wrap justify-center gap-6">
         {popularItems.map((item) => (
           <div
             key={item.id}
-            className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between relative"
+            className="w-full sm:w-[270px] bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between relative"
           >
             {/* Popular Badge */}
             <span className="absolute top-3 left-3 bg-purple-600 text-white text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 rounded-full z-10">

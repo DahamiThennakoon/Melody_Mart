@@ -101,7 +101,7 @@ const Checkout = ({ cartApi, setActivePage }: CheckoutProps) => {
               <form onSubmit={handleSubmit} className="p-6 space-y-4">
                 <h2 className="text-lg font-bold">Delivery Details</h2>
                 <input name="fullName" required placeholder="Full name" value={details.fullName} onChange={handleChange} className={inputClass} />
-                <input name="phone" type="tel" required pattern="0[0-9]{9}" placeholder="Phone (07XXXXXXXX)" value={details.phone} onChange={handleChange} className={inputClass} />
+                <input name="phone" type="tel" required pattern="(0|\+94) ?[0-9]{2} ?[0-9]{3} ?[0-9]{4}" placeholder="07XXXXXXXX or +947XXXXXXXX" value={details.phone} onChange={handleChange} className={inputClass} />
                 <input name="address" required placeholder="Address" value={details.address} onChange={handleChange} className={inputClass} />
                 <input name="city" required placeholder="City" value={details.city} onChange={handleChange} className={inputClass} />
                 <button type="submit" className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold cursor-pointer">

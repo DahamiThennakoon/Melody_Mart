@@ -1,6 +1,14 @@
-import { assets, instrumentsData } from './assets'
+import { instrumentsData } from './assets';
 
-// instrumentsData eke id eken image eka gannawa
+// 1. src/assets/ folder එකේ තියෙන images import කරගන්න
+import rentalsHero from './rentals_hero.png';
+import buySellHero from './buysell_hero.png';
+import dealsHero from './deals_hero.png';
+import aboutHero from './aboutus_hero.png';
+import stratocasterImg from './stratocaster.png';
+import saxophoneImg from './saxophone.png';
+
+
 const imageOf = (id: number) => instrumentsData.find((item) => item.id === id)?.image ?? '';
 
 const guitar = imageOf(1);
@@ -8,12 +16,11 @@ const keyboard = imageOf(2);
 const drums = imageOf(3);
 const violin = imageOf(4);
 
-// hama page ekakatama wena wenama hero image ekak
 export const heroImages = {
-  rentals: '/images/rentals-hero.png',
-  buySell: '/images/buysell-hero.png',
-  deals: '/images/deals-hero.png',
-  about: assets.header_2,
+  rentals: rentalsHero,
+  buySell: buySellHero,
+  deals: dealsHero,
+  about: aboutHero, 
 };
 
 export const rentalsData = [
@@ -22,13 +29,11 @@ export const rentalsData = [
   { id: 3, name: 'Drum Set', pricePerWeek: 3000, image: drums },
 ];
 
-// id eka loku wena tharamata aluth listing ekak (Newest sort ekata)
-// stratocaster.png saha saxophone.png public/images/ folder ekata danna
 export const buySellData = [
-  { id: 4, name: 'Fender Stratocaster', category: 'Guitars', price: 120000, image: '/images/stratocaster.png' },
+  { id: 4, name: 'Fender Stratocaster', category: 'Guitars', price: 120000, image: stratocasterImg },
   { id: 3, name: 'Yamaha PSR-E373', category: 'Keyboards', price: 68000, image: keyboard },
   { id: 2, name: 'Stentor Violin', category: 'Violins', price: 95000, image: violin },
-  { id: 1, name: 'Yamaha Alto Saxophone', category: 'Wind Instruments', price: 110000, image: '/images/saxophone.png' },
+  { id: 1, name: 'Yamaha Alto Saxophone', category: 'Wind Instruments', price: 110000, image: saxophoneImg },
 ];
 
 export const dealsData = [

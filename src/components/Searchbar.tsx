@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import {assets} from '../assets/assets'
-import { Heart } from 'lucide-react';
+import { Heart, CalendarDays } from 'lucide-react';
 
 interface SearchbarProps{
     setActivePage: (page: string) => void;
     wishlistCount: number;
     cartCount: number;
+    rentalCount: number;
 }
 
-const Searchbar = ({setActivePage, wishlistCount, cartCount}:SearchbarProps) => {
+const Searchbar = ({setActivePage, wishlistCount, cartCount, rentalCount}:SearchbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
 const handleLoginClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
@@ -45,8 +46,14 @@ const handleSignupClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
             </div>
         </div>
 
-        {/*Cart and Login*/}
+        {/*My rentals, Wishlist, Cart and Login*/}
         <div className='flex gap-4'>
+            <button onClick={() => setActivePage('MyRentals')} className='relative cursor-pointer' aria-label='My rentals' title='My Rentals'>
+                <CalendarDays className='w-7 h-7'/>
+                {rentalCount > 0 && (
+                    <span className='absolute -top-1 -right-2 bg-red-500 text-[10px] rounded-full px-1.5'>{rentalCount}</span>
+                )}
+            </button>
             <button onClick={() => setActivePage('Wishlist')} className='relative cursor-pointer'>
                 <Heart className='w-6 h-6'/>
                 {wishlistCount > 0 && (

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, Calendar, User, Phone, CreditCard, ShieldCheck } from 'lucide-react';
 import PaymentStep, { type PaymentMethod } from './PaymentStep';
 import {bookedDates} from '../assets/assets'
+import type { RentalsApi } from '../hooks/useRentals';
 
 interface Instrument {
   id: number;
@@ -13,9 +14,10 @@ interface Instrument {
 interface RentFormProps {
   instrument: Instrument | null;
   onClose: () => void;
+  rentalsApi: RentalsApi;
 }
 
-const RentalForm = ({ instrument, onClose }: RentFormProps) => {
+const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [nic, setNic] = useState('');
@@ -30,7 +32,12 @@ const RentalForm = ({ instrument, onClose }: RentFormProps) => {
   const dailyRate = Math.ceil(instrument.pricePerWeek/7);
   const totalRent = dailyRate * days;
   const advanceAmount = Math.round(totalRent * 0.3); // 30% Advance
-  const bookings = bookedDates[instrument.id] ?? [];
+  const bookings = [
+    ...(bookedDates[instrument.id] ?? []),
+    ...rentalsApi.rentals
+      .filter((r) => r.itemId === instrument.id)
+      .map((r) => ({ start: r.startDate, end: r.endDate })),
+  ];
 
   // return date: start date + days - 1 (Dec 5, 6, 7 = 3 days)
   let endDate = '';
@@ -96,6 +103,11 @@ const RentalForm = ({ instrument, onClose }: RentFormProps) => {
             amount={advanceAmount}
             onBack={() => setStep('details')}
             onComplete={(selectedMethod) => {
+              rentalsApi.addRental({
+                itemId: instrument.id, name: instrument.name, image: instrument.image,
+                fullName, phone, startDate, endDate, days,
+                total: totalRent, advance: advanceAmount, method: selectedMethod,
+              });
               setMethod(selectedMethod);
               setStep('success');
             }}
@@ -139,10 +151,10 @@ const RentalForm = ({ instrument, onClose }: RentFormProps) => {
                   <Phone className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="tel"
-                    required
+                    required pattern="(0|\+94) ?[0-9]{2} ?[0-9]{3} ?[0-9]{4}"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="07X XXX XXXX"
+                    placeholder="07XXXXXXXX or +947XXXXXXXX"
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </div>

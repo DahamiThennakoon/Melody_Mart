@@ -24,7 +24,7 @@ const PageHero = ({ title, highlight, titleEnd, subtitle, breadcrumb, image, set
           WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 35%)',
           maskImage: 'linear-gradient(to right, transparent 0%, black 35%)',
         }}
-        className="absolute right-0 top-0 h-full w-auto max-w-none object-contain opacity-40 md:opacity-100 pointer-events-none"
+        className="absolute right-0 top-0 h-full w-auto max-w-full md:max-w-[65%] object-cover onject-right opacity-40 md:opacity-100 pointer-events-none"
       />
 
       <div className="max-w-7xl mx-auto relative z-10 w-full">

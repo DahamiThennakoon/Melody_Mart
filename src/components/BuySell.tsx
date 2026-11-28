@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ShoppingCart, Tag, Search, Heart, Handshake, Sparkles, Guitar, Keyboard, Drum, Music2, Wind, Music } from 'lucide-react';
 import PageHero from './PageHero';
 import { heroImages, buySellData } from '../assets/pagesData';
+import useListings, { resizeImage } from '../hooks/useListings';
 import type { WishlistApi } from '../hooks/useWishlist';
 import type { CartApi } from '../hooks/useCart';
 
@@ -14,6 +15,8 @@ const categories = [
   { name: 'Wind Instruments', icon: Wind },
   { name: 'Others', icon: Music },
 ];
+
+const emptyForm = { name: '', category: '', price: '', description: '' };
 
 const inputClass =
   'w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500';
@@ -34,8 +37,24 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
   const [sortBy, setSortBy] = useState('newest');
   const [openId, setOpenId] = useState<number | null>(null);
   const [message, setMessage] = useState('');
+  const { listings, addListing } = useListings();
+  const [form, setForm] = useState(emptyForm);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
+  const [saving, setSaving] = useState(false);
 
-  const filtered = buySellData
+  // Free the old preview URL when it changes or the page closes
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  // User listings are shown together with the demo items
+  const allItems: { id: number; name: string; category: string; price: number; image: string; description?: string }[] =
+    [...listings, ...buySellData];
+
+  const filtered = allItems
     .filter(
       (item) =>
         (selectedCategory === 'All' || item.category === selectedCategory) &&
@@ -47,9 +66,48 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
       return b.id - a.id;
     });
 
-  const handleSell = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  // Show a small preview of the selected photo
+  const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setPhoto(file);
+    setPreview(file ? URL.createObjectURL(file) : '');
+    setMessage('');
+  };
+
+  const handleSell = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage('Form eka hari. Backend eka connect karama listing eka save wenawa.');
+    const name = form.name.trim();
+    const description = form.description.trim();
+    if (!photo || !name || !description) {
+      setMessage('Please fill in all the fields.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const image = await resizeImage(photo);
+      addListing({ name, description, category: form.category, price: Number(form.price), image });
+
+      // Reset the form and show the new item at the top of the Buy tab
+      setForm(emptyForm);
+      setPhoto(null);
+      setPreview('');
+      setMessage('');
+      setSelectedCategory('All');
+      setSearchQuery('');
+      setSortBy('newest');
+      setTab('buy');
+    } catch {
+      setMessage('This image could not be read. Please choose a JPG or PNG.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const tabClass = (name: 'buy' | 'sell') =>
@@ -82,7 +140,7 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
         {tab === 'buy' ? (
           <div className="flex flex-col lg:flex-row gap-8">
             {/*categories*/}
-            <aside className="w-full lg:w-64 shrink-0">
+            <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-4 lg:self-start">
               <h3 className="text-base font-bold text-gray-900 border-l-4 border-purple-600 pl-2.5 mb-4">
                 Categories
               </h3>
@@ -154,7 +212,10 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
                       <h2 className="text-sm font-bold text-gray-900 truncate">{item.name}</h2>
                       <p className="text-sm font-bold text-purple-700 mt-1">Rs. {item.price.toLocaleString()}</p>
                       {openId === item.id && (
-                        <p className="text-xs text-gray-500 mt-1">Category: {item.category}</p>
+                        <div className="text-xs text-gray-500 mt-1">
+                          <p>Category: {item.category}</p>
+                          {item.description && <p className="mt-1 break-words">{item.description}</p>}
+                        </div>
                       )}
                       <button
                         onClick={() => setOpenId(openId === item.id ? null : item.id)}
@@ -182,18 +243,22 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
           /*sell form*/
           <form onSubmit={handleSell} className="max-w-xl mx-auto bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <h2 className="text-lg font-bold text-gray-900">List your instrument</h2>
-            <input required placeholder="Instrument name" className={inputClass} />
-            <select required defaultValue="" className={inputClass}>
+            <input name="name" required value={form.name} onChange={handleChange} placeholder="Instrument name" className={inputClass} />
+            <select name="category" required value={form.category} onChange={handleChange} className={inputClass}>
               <option value="" disabled>Select category</option>
               {categories.slice(1).map((c) => (
                 <option key={c.name}>{c.name}</option>
               ))}
             </select>
-            <input required type="number" min={1} placeholder="Price (Rs.)" className={inputClass} />
-            <textarea required rows={4} placeholder="Description and condition" className={inputClass} />
-            <input required type="file" accept="image/*" className={inputClass} />
-            <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold py-2.5 rounded-full cursor-pointer">
-              Submit Listing
+            <input name="price" required type="number" min={1} value={form.price} onChange={handleChange} placeholder="Price (Rs.)" className={inputClass} />
+            <textarea name="description" required rows={4} value={form.description} onChange={handleChange} placeholder="Description and condition" className={inputClass} />
+            <input required type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className={inputClass} />
+            {/* Photo preview */}
+            {preview && (
+              <img src={preview} alt="Selected instrument preview" className="w-40 h-40 object-contain rounded-xl border border-gray-200 mx-auto" />
+            )}
+            <button type="submit" disabled={saving} className="w-full disabled:opacity-50 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold py-2.5 rounded-full cursor-pointer">
+              {saving ? 'Saving...' : 'Submit Listing'}
             </button>
             {message && <p className="text-sm text-purple-700 text-center">{message}</p>}
           </form>

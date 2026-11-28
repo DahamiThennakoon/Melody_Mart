@@ -18,16 +18,19 @@ import Footer from "./components/Footer";
 import Features from "./components/Features";
 import Categories from "./components/Categories";
 import PopularInstruments from "./components/PopularInstruments";
+import useRentals from "./hooks/useRentals";
+import MyRentals from "./components/MyRentals";
 
 const App = ()=> {
     const [activePage, setActivePage] = useState('Header');
     const [category, setCategory] = useState('All');
     const wishlistApi = useWishlist();
     const cartApi = useCart();
+    const rentalsApi = useRentals();
 
   return (
-    <div className = 'w-full overflow-hidden'>
-      <Searchbar setActivePage={setActivePage} wishlistCount={wishlistApi.wishlist.length} cartCount={cartApi.count}/>
+    <div className = 'w-full overflow-x-clip'>
+      <Searchbar setActivePage={setActivePage} rentalCount={rentalsApi.rentals.length} wishlistCount={wishlistApi.wishlist.length} cartCount={cartApi.count}/>
       <Navbar activePage={activePage} setActivePage = {setActivePage} setCategory={setCategory}/>
 
       {activePage === 'Header' && (
@@ -39,7 +42,7 @@ const App = ()=> {
         </>
       )}
       {activePage === 'Instruments' && <Instruments initialCategory={category} wishlistApi={wishlistApi} cartApi={cartApi}/>}
-      {activePage === 'Rentals' && <Rentals setActivePage={setActivePage}/>}
+      {activePage === 'Rentals' && <Rentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}
       {activePage === 'BuySell' && <BuySell setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi}/>}
       {activePage === 'Deals' && <Deals setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi}/>}
       {activePage === 'About' && <About setActivePage={setActivePage}/>}
@@ -48,6 +51,7 @@ const App = ()=> {
       {activePage === 'Checkout' && <Checkout setActivePage={setActivePage} cartApi={cartApi}/>}
       {activePage === 'Login' && <LoginPage/>}
       {activePage === 'Signup' && <RegisterPage setActivePage={setActivePage}/>}
+      {activePage === 'MyRentals' && <MyRentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}
       
       <Footer setActivePage={setActivePage}/>
     </div>

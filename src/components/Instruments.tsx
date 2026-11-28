@@ -79,7 +79,7 @@ const Instruments = ({ initialCategory, wishlistApi, cartApi }: { initialCategor
       <div className="max-w-7xl mx-auto px-6 lg:px-16 py-8 flex flex-col lg:flex-row gap-8">
         
         {/*left side : categories and price range*/}
-        <aside className="w-full lg:w-64 shrink-0 space-y-8">
+        <aside className="w-full lg:w-64 shrink-0 space-y-8 lg:sticky lg:top-4 lg:self-start">
           {/* Categories */}
           <div>
             <h3 className="text-base font-bold text-gray-900 border-l-4 border-purple-600 pl-2.5 mb-4">

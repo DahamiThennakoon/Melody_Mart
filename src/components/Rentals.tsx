@@ -3,6 +3,7 @@ import { CalendarDays, ShieldCheck, Headphones, Music, Music2 } from 'lucide-rea
 import PageHero from './PageHero';
 import { heroImages, rentalsData } from '../assets/pagesData';
 import RentalForm from './RentalForm';
+import type { RentalsApi } from '../hooks/useRentals';
 
 const features = [
   { title: 'Flexible Rental Periods', text: 'Rent for days, weeks or months.', icon: CalendarDays },
@@ -12,9 +13,10 @@ const features = [
 
 interface RentalsProps {
   setActivePage: (page: string) => void;
+  rentalsApi: RentalsApi;
 }
 
-const Rentals = ({ setActivePage }: RentalsProps) => {
+const Rentals = ({ setActivePage, rentalsApi }: RentalsProps) => {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = rentalsData.find((item) => item.id === selectedId);
 
@@ -72,7 +74,12 @@ const Rentals = ({ setActivePage }: RentalsProps) => {
         </div>
 
         {selected && (
-          <RentalForm key={selected.id} instrument={selected} onClose={()=>setSelectedId(null)}/>
+          <RentalForm
+            key={selected.id}
+            instrument={selected}
+            onClose={() => setSelectedId(null)}
+            rentalsApi={rentalsApi}
+          />
         )}
 
         {/*bottom banner*/}
