@@ -1,6 +1,6 @@
 import header_img from './header.png'
 import header_2 from './header_2.jpg'
-import logo from './logo.jpg'
+import logo from './logo.png'
 import menu_icon from './menu_icon.svg'
 import cross_icon from './cross_icon.svg'
 import image_1 from './image_1.jpg'

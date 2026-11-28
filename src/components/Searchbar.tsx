@@ -29,7 +29,7 @@ const handleSignupClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
         {/*Logo*/}
         <div className='flex items-center gap-3 cursor-pointer'>
             <div>
-                <img src={assets.logo} alt="" className='w-4 md:w-5 left-0 cursor-pointer'/>
+                <img src={assets.logo} alt="" className='w-10 md:w-11 left-0 cursor-pointer'/>
             </div>
             <div className='flex flex-col'>
                 <span className='text-xl font-bold tracking-tight'>MELODY <span className='text-purple-500'>MART</span>
