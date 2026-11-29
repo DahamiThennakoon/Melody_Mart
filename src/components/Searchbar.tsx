@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import {assets} from '../assets/assets'
 import { Heart, CalendarDays } from 'lucide-react';
+import type { AuthUser } from '../hooks/useAuth';
 
 interface SearchbarProps{
     setActivePage: (page: string) => void;
     wishlistCount: number;
     cartCount: number;
     rentalCount: number;
+    user: AuthUser | null;
+    onLogout: () => void;
 }
 
-const Searchbar = ({setActivePage, wishlistCount, cartCount, rentalCount}:SearchbarProps) => {
+const Searchbar = ({setActivePage, wishlistCount, cartCount, rentalCount, user, onLogout}:SearchbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
 const handleLoginClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
@@ -22,6 +25,12 @@ const handleSignupClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
     e.preventDefault();
     setActivePage('Signup');
     setIsOpen(false);
+}
+
+const handleLogout = () => {
+    onLogout();
+    setIsOpen(false);
+    setActivePage('Header');
 }
   return (
     <div className='bg-[#13111c] w-full text-white px-6 py-3 flex items-center justify-between border-b border-white/10'>
@@ -68,13 +77,22 @@ const handleSignupClick = (e:React.MouseEvent<HTMLAnchorElement>) =>{
             </button>
             <div className='relative'>
                 <button onClick={() => setIsOpen(!isOpen)} className='hidden md:flex items-center gap-2 bg-purple-500 px-5 py-1.5 text-base font-medium rounded-full'>
-                    <span>Login</span>
+                    <span className='max-w-28 truncate'>{user ? user.fullName.split(' ')[0] : 'Login'}</span>
                     <span className='text-xs'><img src={assets.dropdown_arrow} alt="" className='w-4 invert'/></span>
                 </button>
                 {isOpen && (
                     <div className='absolute right-0 mt-2 w-40 bg-[#1e1b2e] border border-white/10 rounded-xl shadow-xl py-2 z-50 text-sm text-gray-200'>
-                        <a href="#Login" onClick={handleLoginClick} className='block px-4 py-2 hover:bg-purple-500/20'>Login</a>
-                        <a href="#Signup" onClick={handleSignupClick} className='block px-4 py-2 hover:bg-purple-500/20'>Signup</a>
+                        {user ? (
+                            <>
+                                <p className='px-4 py-2 text-xs text-gray-400 truncate'>{user.email}</p>
+                                <button onClick={handleLogout} className='w-full text-left px-4 py-2 hover:bg-purple-500/20 cursor-pointer'>Logout</button>
+                            </>
+                        ) : (
+                            <>
+                                <a href="#Login" onClick={handleLoginClick} className='block px-4 py-2 hover:bg-purple-500/20'>Login</a>
+                                <a href="#Signup" onClick={handleSignupClick} className='block px-4 py-2 hover:bg-purple-500/20'>Signup</a>
+                            </>
+                        )}
                     </div>
                 )}
             </div>

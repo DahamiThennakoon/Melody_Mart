@@ -1,9 +1,46 @@
 import { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { assets } from '../assets/assets';
+import type { AuthApi } from '../hooks/useAuth';
 
-const LoginPage = () => {
+interface LoginPageProps {
+  setActivePage: (page: string) => void;
+  onLogin: AuthApi['login'];
+}
+
+const LoginPage = ({ setActivePage, onLogin }: LoginPageProps) => {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message ?? 'Login failed.');
+        return;
+      }
+
+      onLogin(data.user, data.token, remember);
+      setActivePage('Header'); // go to the home page
+    } catch {
+      setError('Cannot reach the server. Is the backend running?');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="relative w-full min-h-[calc(100vh-115px)] overflow-hidden flex items-center">
@@ -37,7 +74,7 @@ const LoginPage = () => {
             Login Account
           </h2>
 
-          <form className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email Row */}
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center shrink-0 text-gray-700">
@@ -46,6 +83,8 @@ const LoginPage = () => {
               <input
                 type="email"
                 placeholder="Email Address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition"
               />
@@ -60,6 +99,8 @@ const LoginPage = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                   className="w-full h-12 pl-4 pr-11 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition"
                 />
@@ -78,7 +119,8 @@ const LoginPage = () => {
               <label className="flex items-center gap-2 cursor-pointer text-gray-700 font-medium">
                 <input
                   type="checkbox"
-                  defaultChecked
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
                   className="w-4 h-4 accent-purple-600 rounded cursor-pointer"
                 />
                 <span>Remember Me</span>
@@ -92,12 +134,16 @@ const LoginPage = () => {
               </a>
             </div>
 
+            {/* Error message */}
+            {error && <p className="text-sm font-semibold text-red-600 text-center">{error}</p>}
+
             {/* Login Button */}
             <button
               type="submit"
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-base shadow-lg shadow-purple-500/30 transition cursor-pointer mt-2"
+              disabled={loading}
+              className="disabled:opacity-60 w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-base shadow-lg shadow-purple-500/30 transition cursor-pointer mt-2"
             >
-              Login
+              {loading ? 'Logging in...' : 'Login'}
             </button>
           </form>
 
@@ -106,6 +152,10 @@ const LoginPage = () => {
             Don&apos;t have an account?{' '}
             <a
               href="#register"
+              onClick={(e) => {
+                e.preventDefault();
+                setActivePage('Signup');
+              }}
               className="text-purple-600 hover:text-purple-700 font-bold"
             >
               Register here

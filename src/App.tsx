@@ -20,6 +20,7 @@ import Categories from "./components/Categories";
 import PopularInstruments from "./components/PopularInstruments";
 import useRentals from "./hooks/useRentals";
 import MyRentals from "./components/MyRentals";
+import useAuth from "./hooks/useAuth";
 
 const App = ()=> {
     const [activePage, setActivePage] = useState('Header');
@@ -27,10 +28,12 @@ const App = ()=> {
     const wishlistApi = useWishlist();
     const cartApi = useCart();
     const rentalsApi = useRentals();
+    const auth = useAuth();
 
   return (
     <div className = 'w-full overflow-x-clip'>
-      <Searchbar setActivePage={setActivePage} rentalCount={rentalsApi.rentals.length} wishlistCount={wishlistApi.wishlist.length} cartCount={cartApi.count}/>
+      <Searchbar setActivePage={setActivePage} rentalCount={rentalsApi.rentals.length} wishlistCount={wishlistApi.wishlist.length} cartCount={cartApi.count}
+       user={auth.user} onLogout={auth.logout}/>
       <Navbar activePage={activePage} setActivePage = {setActivePage} setCategory={setCategory}/>
 
       {activePage === 'Header' && (
@@ -49,7 +52,7 @@ const App = ()=> {
       {activePage === 'Wishlist' && <Wishlist setActivePage={setActivePage} wishlistApi={wishlistApi}/>}
       {activePage === 'Cart' && <Cart setActivePage={setActivePage} cartApi={cartApi}/>}
       {activePage === 'Checkout' && <Checkout setActivePage={setActivePage} cartApi={cartApi}/>}
-      {activePage === 'Login' && <LoginPage/>}
+      {activePage === 'Login' && <LoginPage setActivePage={setActivePage} onLogin={auth.login}/>}
       {activePage === 'Signup' && <RegisterPage setActivePage={setActivePage}/>}
       {activePage === 'MyRentals' && <MyRentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}
       
