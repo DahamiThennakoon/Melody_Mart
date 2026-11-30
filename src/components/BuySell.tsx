@@ -5,6 +5,7 @@ import { heroImages, buySellData } from '../assets/pagesData';
 import useListings, { resizeImage } from '../hooks/useListings';
 import type { WishlistApi } from '../hooks/useWishlist';
 import type { CartApi } from '../hooks/useCart';
+import { useSoldKeys } from '../hooks/useOrders';
 import { MapPin } from 'lucide-react';
 
 
@@ -41,6 +42,7 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
   const [openId, setOpenId] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const { listings, loading, error, addListing } = useListings(token);
+  const soldKeys = useSoldKeys();
   const [form, setForm] = useState(emptyForm);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
@@ -248,10 +250,10 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
                         onClick={() =>
                           addToCart({ key: `buy-${item.id}`, name: item.name, price: item.price, image: item.image, maxQty: 1 })
                         }
-                        disabled={getQty(`buy-${item.id}`) > 0}
+                        disabled={soldKeys.includes(`buy-${item.id}`) || getQty(`buy-${item.id}`) > 0}
                         className="mt-2 w-full border border-purple-600 text-purple-700 hover:bg-purple-50 text-xs font-semibold py-2.5 rounded-full transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        {getQty(`buy-${item.id}`) > 0 ? 'In Cart' : 'Add to Cart'}
+                        {soldKeys.includes(`buy-${item.id}`) ? 'Sold' : getQty(`buy-${item.id}`) > 0 ? 'In Cart' : 'Add to Cart'}
                       </button>
                     </div>
                   </div>

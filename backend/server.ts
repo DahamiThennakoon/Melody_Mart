@@ -8,6 +8,7 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/auth';
 import rentalRoutes from './routes/rentals';
 import instrumentRoutes from './routes/instruments';
+import orderRoutes from './routes/orders';
 
 dotenv.config();
 
@@ -17,6 +18,7 @@ app.use(express.json({ limit: '10mb' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/rentals', rentalRoutes);
 app.use('/api/instruments', instrumentRoutes);
+app.use('/api/orders', orderRoutes);
 
 // MongoDB Connection
 const mongoUri = process.env.MONGO_URI || '';

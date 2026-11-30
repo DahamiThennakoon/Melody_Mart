@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {assets} from '../assets/assets'
-import { Heart, CalendarDays } from 'lucide-react';
+import { Heart, CalendarDays, Package } from 'lucide-react';
 import type { AuthUser } from '../hooks/useAuth';
 
 interface SearchbarProps{
@@ -62,6 +62,9 @@ const handleLogout = () => {
                 {rentalCount > 0 && (
                     <span className='absolute -top-1 -right-2 bg-red-500 text-[10px] rounded-full px-1.5'>{rentalCount}</span>
                 )}
+            </button>
+            <button onClick={() => setActivePage('MyOrders')} className='cursor-pointer' aria-label='My orders' title='My Orders'>
+                <Package className='w-6 h-6' />
             </button>
             <button onClick={() => setActivePage('Wishlist')} className='relative cursor-pointer'>
                 <Heart className='w-6 h-6'/>

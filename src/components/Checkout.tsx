@@ -2,22 +2,26 @@ import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import PaymentStep, { type PaymentMethod } from './PaymentStep';
 import type { CartApi } from '../hooks/useCart';
+import { placeOrder } from '../hooks/useOrders';
 import { assets } from '../assets/assets';
 
 interface CheckoutProps {
   cartApi: CartApi;
   setActivePage: (page: string) => void;
+  token: string | null;
 }
 
 const inputClass =
   'w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500';
 
-const Checkout = ({ cartApi, setActivePage }: CheckoutProps) => {
+const Checkout = ({ cartApi, setActivePage, token }: CheckoutProps) => {
   const { cart, total, clearCart } = cartApi;
   const [step, setStep] = useState<'details' | 'payment' | 'success'>('details');
   const [details, setDetails] = useState({ fullName: '', phone: '', address: '', city: '' });
   // Keep the order summary, because the cart is cleared after payment
   const [order, setOrder] = useState<{ total: number; method: PaymentMethod } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDetails({ ...details, [e.target.name]: e.target.value });
@@ -25,13 +29,34 @@ const Checkout = ({ cartApi, setActivePage }: CheckoutProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!token) return;
+    setError('');
     setStep('payment');
   };
 
-  const handleComplete = (method: PaymentMethod) => {
-    setOrder({ total, method });
-    clearCart();
-    setStep('success');
+  // Save the order in the database. The cart is cleared only if it succeeds
+  const handleComplete = async (method: PaymentMethod) => {
+    if (!token) return;
+    setSaving(true);
+    setError('');
+    try {
+      const saved = await placeOrder(
+        {
+          ...details,
+          items: cart.map(({ key, qty }) => ({ key, qty })),
+          expectedTotal: total,
+          paymentMethod: method,
+        },
+        token
+      );
+      setOrder({ total: saved.total, method });
+      clearCart();
+      setStep('success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Order failed');
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Order received screen
@@ -51,6 +76,12 @@ const Checkout = ({ cartApi, setActivePage }: CheckoutProps) => {
           <p className="text-sm text-gray-600">
             {order.method === 'bank' ? 'Receipt attached, pending verification.' : 'Card payment (demo, not charged).'}
           </p>
+          <button
+            onClick={() => setActivePage('MyOrders')}
+            className="w-full py-3 rounded-xl border border-purple-600 text-purple-700 text-sm font-semibold cursor-pointer"
+          >
+            View My Orders
+          </button>
           <button
             onClick={() => setActivePage('Instruments')}
             className="w-full py-3 rounded-xl bg-purple-600 text-white text-sm font-semibold cursor-pointer"
@@ -90,21 +121,37 @@ const Checkout = ({ cartApi, setActivePage }: CheckoutProps) => {
         <div className="flex flex-col lg:flex-row gap-6 items-start">
           <div className="flex-1 w-full bg-white rounded-2xl border border-gray-100 shadow-sm">
             {step === 'payment' ? (
-              <PaymentStep
-                amount={total}
-                label="Total to pay"
-                onBack={() => setStep('details')}
-                onComplete={handleComplete}
-              />
+              <div>
+                {saving && <p className="px-6 pt-4 text-xs font-semibold text-purple-700">Saving your order...</p>}
+                {error && <p className="px-6 pt-4 text-xs font-semibold text-red-600">{error}</p>}
+                {/* disabled while saving, so it cannot be submitted twice */}
+                <fieldset disabled={saving}>
+                  <PaymentStep
+                    amount={total}
+                    label="Total to pay"
+                    onBack={() => setStep('details')}
+                    onComplete={handleComplete}
+                  />
+                </fieldset>
+              </div>
             ) : (
               // Delivery details form
               <form onSubmit={handleSubmit} className="p-6 space-y-4">
                 <h2 className="text-lg font-bold">Delivery Details</h2>
-                <input name="fullName" required placeholder="Full name" value={details.fullName} onChange={handleChange} className={inputClass} />
+                <input name="fullName" required maxLength={100} placeholder="Full name" value={details.fullName} onChange={handleChange} className={inputClass} />
                 <input name="phone" type="tel" required pattern="(0|\+94) ?[0-9]{2} ?[0-9]{3} ?[0-9]{4}" placeholder="07XXXXXXXX or +947XXXXXXXX" value={details.phone} onChange={handleChange} className={inputClass} />
-                <input name="address" required placeholder="Address" value={details.address} onChange={handleChange} className={inputClass} />
-                <input name="city" required placeholder="City" value={details.city} onChange={handleChange} className={inputClass} />
-                <button type="submit" className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold cursor-pointer">
+                <input name="address" required maxLength={200} placeholder="Address" value={details.address} onChange={handleChange} className={inputClass} />
+                <input name="city" required maxLength={100} placeholder="City" value={details.city} onChange={handleChange} className={inputClass} />
+                {!token && (
+                  <p className="text-sm font-semibold text-red-600">
+                    Please{' '}
+                    <button type="button" onClick={() => setActivePage('Login')} className="underline cursor-pointer">
+                      log in
+                    </button>{' '}
+                    to place an order.
+                  </p>
+                )}
+                <button type="submit" disabled={!token} className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold cursor-pointer">
                   Continue to Payment
                 </button>
               </form>
