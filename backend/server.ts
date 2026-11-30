@@ -7,7 +7,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth';
 import Instrument from './models/Instruments';
-import Rental from './models/Rentals';
+import { requireAuth } from './middleware/auth';
+import rentalRoutes from './routes/rentals';
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/rentals', rentalRoutes);
 
 // MongoDB Connection
 const mongoUri = process.env.MONGO_URI || '';
@@ -38,32 +40,12 @@ app.get('/api/instruments', async (req: Request, res: Response) => {
 });
 
 // 4. ADD NEW INSTRUMENT / BUY & SELL AD
-app.post('/api/instruments', async (req: Request, res: Response) => {
+app.post('/api/instruments', requireAuth, async (req: Request, res: Response) => {
   try {
     const newItem = await Instrument.create(req.body);
     res.status(201).json(newItem);
   } catch (err: any) {
     res.status(400).json({ message: err.message });
-  }
-});
-
-// 5. CREATE RENTAL BOOKING
-app.post('/api/rentals', async (req: Request, res: Response) => {
-  try {
-    const rental = await Rental.create(req.body);
-    res.status(201).json(rental);
-  } catch (err: any) {
-    res.status(400).json({ message: err.message });
-  }
-});
-
-// 6. GET ALL RENTALS
-app.get('/api/rentals', async (req: Request, res: Response) => {
-  try {
-    const rentals = await Rental.find().sort({ createdAt: -1 });
-    res.json(rentals);
-  } catch (err: any) {
-    res.status(500).json({ message: err.message });
   }
 });
 
