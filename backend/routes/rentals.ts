@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { isValidObjectId } from 'mongoose';
 import Rental from '../models/Rentals';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 
@@ -79,6 +80,49 @@ router.get('/mine', requireAuth, async (_req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Could not load rentals' });
+  }
+});
+
+// Booked date ranges of one instrument (public: dates only, no personal details)
+router.get('/booked/:itemId', async (req, res) => {
+  const itemId = Number(req.params.itemId);
+  if (!items[itemId]) {
+    res.status(404).json({ message: 'Instrument not found' });
+    return;
+  }
+
+  try {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' });
+    const rentals = await Rental.find({ itemId, status: { $ne: 'cancelled' }, endDate: { $gte: today } })
+      .sort({ startDate: 1 });
+    res.json(rentals.map((r) => ({ start: r.startDate, end: r.endDate })));
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not load booked dates' });
+  }
+});
+
+// Cancel one of the logged-in user's own rentals
+router.patch('/:id/cancel', requireAuth, async (req, res) => {
+  const id = String(req.params.id);
+  if (!isValidObjectId(id)) {
+    res.status(404).json({ message: 'Rental not found' });
+    return;
+  }
+
+  try {
+    const rental = await Rental.findOneAndUpdate(
+      { _id: id, userId: res.locals.user.id },
+      { status: 'cancelled' }
+    );
+    if (!rental) {
+      res.status(404).json({ message: 'Rental not found' });
+      return;
+    }
+    res.json({ message: 'Rental cancelled' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not cancel the rental' });
   }
 });
 

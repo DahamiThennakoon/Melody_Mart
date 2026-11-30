@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
-// NIC is sensitive, so it is deliberately not saved in the browser
+const API = 'http://localhost:5000/api/rentals';
+
 export interface Rental {
   id: string;
   itemId: number;
   name: string;
-  image: string;
   fullName: string;
   phone: string;
   startDate: string;
@@ -14,37 +14,126 @@ export interface Rental {
   total: number;
   advance: number;
   method: 'card' | 'bank';
+  status: 'pending' | 'confirmed' | 'cancelled';
 }
 
-const STORAGE_KEY = 'melodymart-rentals';
+// What the form sends (the server calculates the prices)
+export interface NewRental {
+  itemId: number;
+  customerName: string;
+  phone: string;
+  nic: string;
+  startDate: string;
+  days: number;
+  paymentMethod: 'card' | 'bank';
+}
 
-// Load saved rentals from the browser
-const loadRentals = (): Rental[] => {
+// How a rental looks when it comes from the database
+interface ApiRental {
+  _id: string;
+  itemId: number;
+  instrumentName: string;
+  customerName: string;
+  phone: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  totalRent: number;
+  advancePaid: number;
+  paymentMethod: 'card' | 'bank';
+  status: Rental['status'];
+}
+
+const request = async (path: string, token: string | null, options: RequestInit = {}) => {
+  let res: Response;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    return Array.isArray(saved) ? saved : [];
+    res = await fetch(`${API}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
   } catch {
-    return [];
+    throw new Error('Cannot reach the server. Is the backend running?');
   }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.message ?? 'Request failed');
+  return body;
 };
 
-const useRentals = () => {
-  const [rentals, setRentals] = useState<Rental[]>(loadRentals);
+// Booked date ranges of one instrument (from all users)
+export const fetchBooked = (itemId: number): Promise<{ start: string; end: string }[]> =>
+  request(`/booked/${itemId}`, null);
 
-  // Save whenever the list changes
+const toRental = (r: ApiRental): Rental => ({
+  id: r._id,
+  itemId: r.itemId,
+  name: r.instrumentName,
+  fullName: r.customerName,
+  phone: r.phone,
+  startDate: r.startDate,
+  endDate: r.endDate,
+  days: r.days,
+  total: r.totalRent,
+  advance: r.advancePaid,
+  method: r.paymentMethod,
+  status: r.status,
+});
+
+const useRentals = (token: string | null) => {
+  // "owner" remembers which login the list belongs to
+  const [data, setData] = useState<{ owner: string | null; list: Rental[]; error: string }>({
+    owner: null,
+    list: [],
+    error: '',
+  });
+  const [version, setVersion] = useState(0);
+
+  // Remove the old browser-only rentals
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(rentals));
-  }, [rentals]);
+    localStorage.removeItem('melodymart-rentals');
+  }, []);
 
-  const addRental = (rental: Omit<Rental, 'id'>) => {
-    setRentals((prev) => [{ ...rental, id: `RENT-${Date.now()}` }, ...prev]);
+  // Load the user's rentals after login and after every change
+  useEffect(() => {
+    if (!token) return;
+    let ignore = false;
+
+    request('/mine', token)
+      .then((list: ApiRental[]) => {
+        const active = list.filter((r) => r.status !== 'cancelled').map(toRental);
+        if (!ignore) setData({ owner: token, list: active, error: '' });
+      })
+      .catch((err: Error) => {
+        if (!ignore) setData({ owner: token, list: [], error: err.message });
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [token, version]);
+
+  const isCurrent = token !== null && data.owner === token;
+
+  const addRental = async (rental: NewRental) => {
+    await request('', token, { method: 'POST', body: JSON.stringify(rental) });
+    setVersion((v) => v + 1);
   };
 
-  const cancelRental = (id: string) => {
-    setRentals((prev) => prev.filter((r) => r.id !== id));
+  const cancelRental = async (id: string) => {
+    await request(`/${id}/cancel`, token, { method: 'PATCH' });
+    setVersion((v) => v + 1);
   };
 
-  return { rentals, addRental, cancelRental };
+  return {
+    rentals: isCurrent ? data.list : [],
+    error: isCurrent ? data.error : '',
+    loading: token !== null && !isCurrent,
+    isLoggedIn: token !== null,
+    addRental,
+    cancelRental,
+  };
 };
 
 export type RentalsApi = ReturnType<typeof useRentals>;

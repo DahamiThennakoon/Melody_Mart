@@ -1,27 +1,43 @@
 import { useEffect, useState } from 'react';
 
+const API = 'http://localhost:5000/api/instruments';
+
 export interface Listing {
   id: number;
   name: string;
   category: string;
   price: number;
   description: string;
-  image: string; // small base64 image, so it survives a page refresh
+  image: string; // small base64 image
+  condition: string;
+  location: string;
 }
 
-const STORAGE_KEY = 'melodymart-listings';
+// How a listing looks when it comes from the database
+interface ApiListing extends Omit<Listing, 'id'> {
+  _id: string;
+  createdAt: string;
+}
 
-// Load saved listings from the browser
-const loadListings = (): Listing[] => {
+// The listed time is used as a number id, so "Newest" sorting keeps working
+const toListing = ({ _id, createdAt, ...item }: ApiListing): Listing => ({
+  ...item,
+  id: new Date(createdAt).getTime(),
+});
+
+const request = async (url: string, options?: RequestInit) => {
+  let res: Response;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
-    return Array.isArray(saved) ? saved : [];
+    res = await fetch(url, options);
   } catch {
-    return [];
+    throw new Error('Cannot reach the server. Is the backend running?');
   }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.message ?? 'Request failed');
+  return body;
 };
 
-// Shrink the photo before saving, because browser storage is small
+// Shrink the photo before uploading, so it stays small
 export const resizeImage = async (file: File, maxSize = 500): Promise<string> => {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
@@ -37,24 +53,39 @@ export const resizeImage = async (file: File, maxSize = 500): Promise<string> =>
   return canvas.toDataURL('image/jpeg', 0.8);
 };
 
-const useListings = () => {
-  const [listings, setListings] = useState<Listing[]>(loadListings);
+const useListings = (token: string | null) => {
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  // Save whenever the listings change
+  // Load everyone's listings from the database
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
-    } catch {
-      console.warn('Browser storage is full, listings were not saved.');
-    }
-  }, [listings]);
+    let ignore = false;
+    request(`${API}?listings=true`)
+      .then((list: ApiListing[]) => {
+        if (!ignore) setListings(list.map(toListing));
+      })
+      .catch((err: Error) => {
+        if (!ignore) setError(err.message);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
-  const addListing = (listing: Omit<Listing, 'id'>) => {
-    // Date.now() is always larger than older ids, so "Newest" shows it first
-    setListings((prev) => [{ ...listing, id: Date.now() }, ...prev]);
+  const addListing = async (listing: Pick<Listing, 'name' | 'category' | 'price' | 'description' | 'image'>) => {
+    const created: ApiListing = await request(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(listing),
+    });
+    setListings((prev) => [toListing(created), ...prev]);
   };
 
-  return { listings, addListing };
+  return { listings, loading, error, addListing };
 };
 
 export default useListings;

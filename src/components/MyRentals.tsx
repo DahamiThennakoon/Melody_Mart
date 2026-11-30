@@ -1,4 +1,5 @@
 import { CalendarDays } from 'lucide-react';
+import { rentalsData } from '../assets/pagesData';
 import type { RentalsApi } from '../hooks/useRentals';
 
 interface MyRentalsProps {
@@ -7,10 +8,15 @@ interface MyRentalsProps {
 }
 
 const MyRentals = ({ rentalsApi, setActivePage }: MyRentalsProps) => {
-  const { rentals, cancelRental } = rentalsApi;
+  const { rentals, cancelRental, loading, error, isLoggedIn } = rentalsApi;
 
-  const handleCancel = (id: string) => {
-    if (window.confirm('Cancel this rental request?')) cancelRental(id);
+  const handleCancel = async (id: string) => {
+    if (!window.confirm('Cancel this rental request?')) return;
+    try {
+      await cancelRental(id);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Could not cancel');
+    }
   };
 
   return (
@@ -20,7 +26,21 @@ const MyRentals = ({ rentalsApi, setActivePage }: MyRentalsProps) => {
           My <span className="text-purple-600">Rentals</span>
         </h1>
 
-        {rentals.length === 0 ? (
+        {!isLoggedIn ? (
+          <div className="text-center py-20 space-y-4">
+            <p className="text-sm text-gray-500">Please log in to see your rentals.</p>
+            <button
+              onClick={() => setActivePage('Login')}
+              className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer"
+            >
+              Log In
+            </button>
+          </div>
+        ) : loading ? (
+          <p className="text-center py-20 text-sm text-gray-500">Loading your rentals...</p>
+        ) : error ? (
+          <p className="text-center py-20 text-sm font-semibold text-red-600">{error}</p>
+        ) : rentals.length === 0 ? (
           // Empty state
           <div className="text-center py-20 space-y-4">
             <CalendarDays className="w-12 h-12 mx-auto text-purple-300" />
@@ -36,11 +56,15 @@ const MyRentals = ({ rentalsApi, setActivePage }: MyRentalsProps) => {
           <div className="space-y-4">
             {rentals.map((r) => (
               <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm flex flex-col sm:flex-row gap-5">
-                <img src={r.image} alt={r.name} className="w-28 h-28 object-contain self-center" />
+                <img
+                  src={rentalsData.find((item) => item.id === r.itemId)?.image}
+                  alt={r.name}
+                  className="w-28 h-28 object-contain self-center"
+                />
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-lg font-bold">{r.name}</h2>
-                    <span className="text-xs font-semibold bg-amber-100 text-amber-700 px-3 py-1 rounded-full">Pending</span>
+                    <span className="text-xs font-semibold capitalize bg-amber-100 text-amber-700 px-3 py-1 rounded-full">{r.status}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-gray-600 mt-3">
                     <p><strong>Rental ID:</strong> {r.id}</p>

@@ -1,6 +1,7 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document, Types } from 'mongoose';
 
 export interface IInstrument extends Document {
+  owner?: Types.ObjectId; // the user who listed it
   name: string;
   category: string;
   price: number;
@@ -15,6 +16,7 @@ export interface IInstrument extends Document {
 
 const instrumentSchema = new Schema<IInstrument>(
   {
+    owner: { type: Schema.Types.ObjectId, ref: 'User' },
     name: { type: String, required: true },
     category: { type: String, required: true },
     price: { type: Number, required: true },

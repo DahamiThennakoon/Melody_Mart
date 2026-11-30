@@ -27,13 +27,13 @@ const App = ()=> {
     const [category, setCategory] = useState('All');
     const wishlistApi = useWishlist();
     const cartApi = useCart();
-    const rentalsApi = useRentals();
     const auth = useAuth();
-
+    const rentalsApi = useRentals(auth.token);
+    
   return (
     <div className = 'w-full overflow-x-clip'>
-      <Searchbar setActivePage={setActivePage} rentalCount={rentalsApi.rentals.length} wishlistCount={wishlistApi.wishlist.length} cartCount={cartApi.count}
-       user={auth.user} onLogout={auth.logout}/>
+      <Searchbar setActivePage={setActivePage} rentalCount={rentalsApi.rentals.length} wishlistCount={wishlistApi.wishlist.length} 
+      cartCount={cartApi.count} user={auth.user} onLogout={auth.logout} />
       <Navbar activePage={activePage} setActivePage = {setActivePage} setCategory={setCategory}/>
 
       {activePage === 'Header' && (
@@ -46,7 +46,7 @@ const App = ()=> {
       )}
       {activePage === 'Instruments' && <Instruments initialCategory={category} wishlistApi={wishlistApi} cartApi={cartApi}/>}
       {activePage === 'Rentals' && <Rentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}
-      {activePage === 'BuySell' && <BuySell setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi}/>}
+      {activePage === 'BuySell' && <BuySell setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi} token={auth.token}/>}
       {activePage === 'Deals' && <Deals setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi}/>}
       {activePage === 'About' && <About setActivePage={setActivePage}/>}
       {activePage === 'Wishlist' && <Wishlist setActivePage={setActivePage} wishlistApi={wishlistApi}/>}

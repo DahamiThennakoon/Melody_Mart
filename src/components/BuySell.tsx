@@ -27,9 +27,10 @@ interface BuySellProps {
   setActivePage: (page: string) => void;
   wishlistApi: WishlistApi;
   cartApi: CartApi;
+  token: string | null;
 }
 
-const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
+const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) => {
   const { addToCart, getQty } = cartApi;
   // Shared wishlist from App.tsx
   const { toggleWishlist, isLiked } = wishlistApi;
@@ -39,7 +40,7 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
   const [sortBy, setSortBy] = useState('newest');
   const [openId, setOpenId] = useState<number | null>(null);
   const [message, setMessage] = useState('');
-  const { listings, addListing } = useListings();
+  const { listings, loading, error, addListing } = useListings(token);
   const [form, setForm] = useState(emptyForm);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
@@ -91,22 +92,29 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
       return;
     }
 
+    if (!token) {
+      setMessage('Please log in to sell an instrument.');
+      return;
+    }
+
     setSaving(true);
+    setMessage('');
     try {
-      const image = await resizeImage(photo);
-      addListing({ name, description, category: form.category, price: Number(form.price), image });
+      const image = await resizeImage(photo).catch(() => {
+        throw new Error('This image could not be read. Please choose a JPG or PNG.');
+      });
+      await addListing({ name, description, category: form.category, price: Number(form.price), image });
 
       // Reset the form and show the new item at the top of the Buy tab
       setForm(emptyForm);
       setPhoto(null);
       setPreview('');
-      setMessage('');
       setSelectedCategory('All');
       setSearchQuery('');
       setSortBy('newest');
       setTab('buy');
-    } catch {
-      setMessage('This image could not be read. Please choose a JPG or PNG.');
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : 'Could not save the listing');
     } finally {
       setSaving(false);
     }
@@ -189,6 +197,9 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
                 </select>
               </div>
 
+              {loading && <p className="text-xs text-gray-500 mb-4">Loading listings...</p>}
+              {error && <p className="text-xs font-semibold text-red-600 mb-4">{error}</p>}
+
               {filtered.length === 0 && (
                 <p className="text-center text-sm text-gray-500 py-12">No instruments found.</p>
               )}
@@ -252,21 +263,24 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi }: BuySellProps) => {
           /*sell form*/
           <form onSubmit={handleSell} className="max-w-xl mx-auto bg-white rounded-2xl border border-gray-100 shadow-sm p-6 space-y-4">
             <h2 className="text-lg font-bold text-gray-900">List your instrument</h2>
-            <input name="name" required value={form.name} onChange={handleChange} placeholder="Instrument name" className={inputClass} />
+            <input name="name" required value={form.name} onChange={handleChange} placeholder="Instrument name" maxLength={100} className={inputClass} />
             <select name="category" required value={form.category} onChange={handleChange} className={inputClass}>
               <option value="" disabled>Select category</option>
               {categories.slice(1).map((c) => (
                 <option key={c.name}>{c.name}</option>
               ))}
             </select>
-            <input name="price" required type="number" min={1} value={form.price} onChange={handleChange} placeholder="Price (Rs.)" className={inputClass} />
-            <textarea name="description" required rows={4} value={form.description} onChange={handleChange} placeholder="Description and condition" className={inputClass} />
+            <input name="price" required type="number" min={1} max={10000000} value={form.price} onChange={handleChange} placeholder="Price (Rs.)" className={inputClass} />
+            <textarea name="description" required maxLength={1000} rows={4} value={form.description} onChange={handleChange} placeholder="Description and condition" className={inputClass} />
             <input required type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhoto} className={inputClass} />
             {/* Photo preview */}
             {preview && (
               <img src={preview} alt="Selected instrument preview" className="w-40 h-40 object-contain rounded-xl border border-gray-200 mx-auto" />
             )}
-            <button type="submit" disabled={saving} className="w-full disabled:opacity-50 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold py-2.5 rounded-full cursor-pointer">
+            {!token && (
+              <p className="text-xs font-semibold text-red-600 text-center">Please log in to sell an instrument.</p>
+            )}
+            <button type="submit" disabled={saving || !token} className="w-full disabled:opacity-50 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold py-2.5 rounded-full cursor-pointer">
               {saving ? 'Saving...' : 'Submit Listing'}
             </button>
             {message && <p className="text-sm text-purple-700 text-center">{message}</p>}

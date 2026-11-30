@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Calendar, User, Phone, CreditCard, ShieldCheck } from 'lucide-react';
 import PaymentStep, { type PaymentMethod } from './PaymentStep';
 import {bookedDates} from '../assets/assets'
-import type { RentalsApi } from '../hooks/useRentals';
+import { fetchBooked, type RentalsApi } from '../hooks/useRentals';
 
 interface Instrument {
   id: number;
@@ -26,6 +26,25 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
   const [step, setStep] = useState<'details' | 'payment' | 'success'>('details');
   const [method, setMethod] = useState<PaymentMethod>('card');
 
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [serverBookings, setServerBookings] = useState<{ itemId: number; start: string; end: string }[]>([]);
+  const itemId = instrument?.id;
+
+  // Load booked dates from the database (reloads if a booking fails)
+  useEffect(() => {
+    if (itemId === undefined) return;
+    let ignore = false;
+    fetchBooked(itemId)
+      .then((list) => {
+        if (!ignore) setServerBookings(list.map((b) => ({ ...b, itemId })));
+      })
+      .catch(() => {}); // the server checks the dates again when booking
+    return () => {
+      ignore = true;
+    };
+  }, [itemId, error]);
+
   if (!instrument) return null;
 
   //daily rental amout//
@@ -34,9 +53,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
   const advanceAmount = Math.round(totalRent * 0.3); // 30% Advance
   const bookings = [
     ...(bookedDates[instrument.id] ?? []),
-    ...rentalsApi.rentals
-      .filter((r) => r.itemId === instrument.id)
-      .map((r) => ({ start: r.startDate, end: r.endDate })),
+    ...serverBookings.filter((b) => b.itemId === instrument.id),
   ];
 
   // return date: start date + days - 1 (Dec 5, 6, 7 = 3 days)
@@ -52,8 +69,32 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isOverlap) return;
+    if (isOverlap || !rentalsApi.isLoggedIn) return;
+    setError('');
     setStep('payment');
+  };
+
+  // Save the booking in the database
+  const handlePayment = async (selectedMethod: PaymentMethod) => {
+    setSaving(true);
+    setError('');
+    try {
+      await rentalsApi.addRental({
+        itemId: instrument.id,
+        customerName: fullName,
+        phone,
+        nic,
+        startDate,
+        days,
+        paymentMethod: selectedMethod,
+      });
+      setMethod(selectedMethod);
+      setStep('success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Booking failed');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -99,19 +140,18 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
             </button>
           </div>
         ) : step === 'payment' ? (
-          <PaymentStep
-            amount={advanceAmount}
-            onBack={() => setStep('details')}
-            onComplete={(selectedMethod) => {
-              rentalsApi.addRental({
-                itemId: instrument.id, name: instrument.name, image: instrument.image,
-                fullName, phone, startDate, endDate, days,
-                total: totalRent, advance: advanceAmount, method: selectedMethod,
-              });
-              setMethod(selectedMethod);
-              setStep('success');
-            }}
-          />
+          <div>
+            {saving && <p className="px-6 pt-4 text-xs font-semibold text-purple-700">Saving your booking...</p>}
+            {error && <p className="px-6 pt-4 text-xs font-semibold text-red-600">{error}</p>}
+            {/* disabled while saving, so it cannot be submitted twice */}
+            <fieldset disabled={saving}>
+              <PaymentStep
+                amount={advanceAmount}
+                onBack={() => setStep('details')}
+                onComplete={handlePayment}
+              />
+            </fieldset>
+          </div>
         ) : (
           /* Rental Details Form */
           <form onSubmit={handleSubmit} className="p-6 space-y-4 text-gray-800 max-h-[82vh] overflow-y-auto">
@@ -166,7 +206,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
                   <CreditCard className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    required
+                    required pattern="[0-9]{9}[vVxX]|[0-9]{12}"
                     value={nic}
                     onChange={(e) => setNic(e.target.value)}
                     placeholder="200012345678 / 981234567V"
@@ -240,12 +280,16 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
               </p>
             </div>
 
+            {!rentalsApi.isLoggedIn && (
+              <p className="text-xs font-semibold text-red-600">Please log in to rent an instrument.</p>
+            )}
+
             {/*Submit Button*/}
             <button
-              type="submit" disabled={isOverlap}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-sm shadow-lg transition cursor-pointer"
+              type="submit" disabled={isOverlap || !rentalsApi.isLoggedIn}
+              className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-sm shadow-lg transition cursor-pointer"
             >
-              Conntinue to Payment
+              Continue to Payment
             </button>
           </form>
         )}
