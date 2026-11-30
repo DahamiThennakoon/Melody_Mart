@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {assets} from '../assets/assets'
-import { Heart, CalendarDays, Package } from 'lucide-react';
+import { Heart, CalendarDays, Package, ShieldCheck } from 'lucide-react';
 import type { AuthUser } from '../hooks/useAuth';
 
 interface SearchbarProps{
@@ -66,6 +66,11 @@ const handleLogout = () => {
             <button onClick={() => setActivePage('MyOrders')} className='cursor-pointer' aria-label='My orders' title='My Orders'>
                 <Package className='w-6 h-6' />
             </button>
+            {user?.role === 'admin' && (
+            <button onClick={() => setActivePage('Admin')} className='cursor-pointer' aria-label='Admin' title='Admin Dashboard'>
+                <ShieldCheck className='w-6 h-6' />
+            </button>
+            )}
             <button onClick={() => setActivePage('Wishlist')} className='relative cursor-pointer'>
                 <Heart className='w-6 h-6'/>
                 {wishlistCount > 0 && (
@@ -79,9 +84,22 @@ const handleLogout = () => {
                 )}
             </button>
             <div className='relative'>
-                <button onClick={() => setIsOpen(!isOpen)} className='hidden md:flex items-center gap-2 bg-purple-500 px-5 py-1.5 text-base font-medium rounded-full'>
-                    <span className='max-w-28 truncate'>{user ? user.fullName.split(' ')[0] : 'Login'}</span>
-                    <span className='text-xs'><img src={assets.dropdown_arrow} alt="" className='w-4 invert'/></span>
+                <button
+                    onClick={() => setIsOpen(!isOpen)}
+                    aria-label={user ? 'Account menu' : 'Login'}
+                    title={user?.fullName}
+                    className={`hidden md:flex items-center justify-center bg-purple-500 rounded-full cursor-pointer ${
+                        user ? 'w-10 h-10 text-lg font-bold' : 'gap-2 px-5 py-1.5 text-base font-medium'
+                    }`}
+                >
+                    {user ? (
+                        user.fullName.trim().charAt(0).toUpperCase()
+                    ) : (
+                        <>
+                            <span>Login</span>
+                            <img src={assets.dropdown_arrow} alt="" className='w-4 invert'/>
+                        </>
+                    )}
                 </button>
                 {isOpen && (
                     <div className='absolute right-0 mt-2 w-40 bg-[#1e1b2e] border border-white/10 rounded-xl shadow-xl py-2 z-50 text-sm text-gray-200'>

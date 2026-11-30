@@ -22,6 +22,7 @@ import useRentals from "./hooks/useRentals";
 import MyRentals from "./components/MyRentals";
 import useAuth from "./hooks/useAuth";
 import MyOrders from './components/MyOrders';
+import Admin from './components/Admin';
 
 const App = ()=> {
     const [activePage, setActivePage] = useState('Header');
@@ -53,11 +54,11 @@ const App = ()=> {
       {activePage === 'Wishlist' && <Wishlist setActivePage={setActivePage} wishlistApi={wishlistApi}/>}
       {activePage === 'Cart' && <Cart setActivePage={setActivePage} cartApi={cartApi}/>}
       {activePage === 'Checkout' && <Checkout setActivePage={setActivePage} cartApi={cartApi} token={auth.token}/>}
+      {activePage === 'MyOrders' && <MyOrders token={auth.token} setActivePage={setActivePage}/>}
       {activePage === 'Login' && <LoginPage setActivePage={setActivePage} onLogin={auth.login}/>}
       {activePage === 'Signup' && <RegisterPage setActivePage={setActivePage}/>}
-      {activePage === 'MyRentals' && <MyRentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}
-      {activePage === 'Checkout' && <Checkout setActivePage={setActivePage} cartApi={cartApi} token={auth.token}/>}
-      {activePage === 'MyOrders' && <MyOrders token={auth.token} setActivePage={setActivePage}/>}
+      {activePage === 'MyRentals' && <MyRentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}{activePage === 'MyOrders' && <MyOrders token={auth.token} setActivePage={setActivePage}/>}
+      {activePage === 'Admin' && <Admin token={auth.token} user={auth.user} setActivePage={setActivePage}/>}
       
       <Footer setActivePage={setActivePage}/>
     </div>
