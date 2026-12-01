@@ -26,11 +26,12 @@ A web application to **buy, sell and rent musical instruments**.
 - **My Listings:** edit or delete your own unsold listings
 - **Rentals:** book by date, see booked dates, 30% advance, cancel a booking
 - **Shopping:** wishlist, cart, checkout and order history
+- **Card payments:** PayHere sandbox checkout for orders and rental advances, with payment status
 - **Bank transfer:** upload a receipt, which the admin can view
 - **Admin dashboard:** confirm or reject orders and rentals
 - **Responsive design:** works on desktop and mobile
 
-> **Note:** payments are in demo mode. No real money is charged.
+> **Note:** this is a university project. Card payments use the PayHere **sandbox** (test mode), so no real money is charged. End-to-end testing of the PayHere flow is still pending.
 
 ## Tech Stack
 
@@ -40,6 +41,7 @@ A web application to **buy, sell and rent musical instruments**.
 | Backend | Node.js, Express, TypeScript |
 | Database | MongoDB, Mongoose |
 | Security | JWT authentication, bcrypt password hashing |
+| Payments | PayHere JavaScript SDK (sandbox) |
 
 ## Getting Started
 
@@ -80,7 +82,24 @@ npm run dev
 ```
 Open the address shown in the terminal (usually `http://localhost:5173`).
 
-### 4. Create an admin (optional)
+### 4. Set up card payments (optional)
+The rest of the app works without this step.
+
+1. Create an account at [PayHere Sandbox](https://sandbox.payhere.lk)
+2. In **Integrations**, copy the **Merchant ID**
+3. Add the domain `localhost`, wait for approval, then copy its **Merchant Secret**
+4. Add these to `backend/.env`:
+   ```
+   PAYHERE_MERCHANT_ID=your_merchant_id
+   PAYHERE_MERCHANT_SECRET=your_merchant_secret
+   PUBLIC_API_URL=http://localhost:5000
+   ```
+5. PayHere cannot send payment results to `localhost`. To see the status change to `paid`, run `ngrok http 5000` and set `PUBLIC_API_URL` to the HTTPS address it shows. Stop ngrok after testing
+6. Restart the backend
+
+Use only the [PayHere test cards](https://support.payhere.lk/sandbox-and-testing). Never enter a real card, and never commit `backend/.env`.
+
+### 5. Create an admin (optional)
 1. Register a normal account in the app
 2. In MongoDB Compass, open `melodymart` → `users`
 3. Change that user's `role` from `user` to `admin`
@@ -105,6 +124,8 @@ Open the address shown in the terminal (usually `http://localhost:5173`).
 | POST | `/api/orders` | User | Place an order |
 | GET | `/api/orders/sold` | Public | Keys of sold items |
 | GET | `/api/orders/mine` | User | My orders |
+| POST | `/api/payments/start` | User | Prepare a card payment for my order or rental |
+| POST | `/api/payments/notify` | PayHere | Payment result (signature verified) |
 | GET | `/api/admin/orders` | Admin | All orders |
 | GET | `/api/admin/orders/:id/receipt` | Admin | Receipt of an order |
 | PATCH | `/api/admin/orders/:id` | Admin | Confirm or cancel an order |
@@ -130,6 +151,9 @@ Protected endpoints need the header `Authorization: Bearer <token>`.
 - Prices are calculated on the server
 - Users can edit only their own listings
 - Receipt files are checked for type and size
+- Card details are entered in PayHere's window and are not stored by this app
+- The PayHere Merchant Secret stays on the server
+- Payment results are accepted only with a valid signature and matching amount
 
 ## Project Structure
 
@@ -151,7 +175,7 @@ Melody_Mart/
 
 ## Future Improvements
 
-- Online card payments (PayHere sandbox)
+- Complete end-to-end testing of PayHere sandbox payments
 - Rate limiting on login and stricter CORS
 - Docker setup and CI pipeline
 - Automated tests
