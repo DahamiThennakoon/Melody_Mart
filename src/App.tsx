@@ -23,6 +23,8 @@ import MyRentals from "./components/MyRentals";
 import useAuth from "./hooks/useAuth";
 import MyOrders from './components/MyOrders';
 import Admin from './components/Admin';
+import MyListings from './components/MyListings';
+import ProductDetails, { type Product } from './components/ProductDetails';
 
 const App = ()=> {
     const [activePage, setActivePage] = useState('Header');
@@ -31,11 +33,28 @@ const App = ()=> {
     const cartApi = useCart();
     const auth = useAuth();
     const rentalsApi = useRentals(auth.token);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [product, setProduct] = useState<Product | null>(null);
+
+    const openProduct = (item: Product) => {
+      setProduct(item);
+      setActivePage('Product');
+      window.scrollTo(0, 0);
+    };
+
+    // Forget the search after leaving the Instruments page
+    if (activePage !== 'Instruments' && searchTerm) setSearchTerm('');
+
+    const handleSearch = (query: string) => {
+      setSearchTerm(query);
+      setCategory('All');
+      setActivePage('Instruments');
+    };
     
   return (
     <div className = 'w-full overflow-x-clip'>
       <Searchbar setActivePage={setActivePage} rentalCount={rentalsApi.rentals.length} wishlistCount={wishlistApi.wishlist.length} 
-      cartCount={cartApi.count} user={auth.user} onLogout={auth.logout} />
+      cartCount={cartApi.count} user={auth.user} onLogout={auth.logout} onSearch={handleSearch} />
       <Navbar activePage={activePage} setActivePage = {setActivePage} setCategory={setCategory}/>
 
       {activePage === 'Header' && (
@@ -46,10 +65,11 @@ const App = ()=> {
            <PopularInstruments setActivePage={setActivePage} setCategory={setCategory}/>
         </>
       )}
-      {activePage === 'Instruments' && <Instruments initialCategory={category} wishlistApi={wishlistApi} cartApi={cartApi}/>}
+      {activePage === 'Instruments' && <Instruments initialCategory={category} wishlistApi={wishlistApi} cartApi={cartApi}
+        key={searchTerm} initialSearch={searchTerm} onView={openProduct}/>}
       {activePage === 'Rentals' && <Rentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}
-      {activePage === 'BuySell' && <BuySell setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi} token={auth.token}/>}
-      {activePage === 'Deals' && <Deals setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi}/>}
+      {activePage === 'BuySell' && <BuySell setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi} token={auth.token} onView={openProduct}/>}
+      {activePage === 'Deals' && <Deals setActivePage={setActivePage} wishlistApi={wishlistApi} cartApi={cartApi} onView={openProduct}/>}
       {activePage === 'About' && <About setActivePage={setActivePage}/>}
       {activePage === 'Wishlist' && <Wishlist setActivePage={setActivePage} wishlistApi={wishlistApi}/>}
       {activePage === 'Cart' && <Cart setActivePage={setActivePage} cartApi={cartApi}/>}
@@ -59,7 +79,9 @@ const App = ()=> {
       {activePage === 'Signup' && <RegisterPage setActivePage={setActivePage}/>}
       {activePage === 'MyRentals' && <MyRentals setActivePage={setActivePage} rentalsApi={rentalsApi}/>}{activePage === 'MyOrders' && <MyOrders token={auth.token} setActivePage={setActivePage}/>}
       {activePage === 'Admin' && <Admin token={auth.token} user={auth.user} setActivePage={setActivePage}/>}
-      
+      {activePage === 'MyListings' && <MyListings token={auth.token} setActivePage={setActivePage}/>}
+      {activePage === 'Product' && <ProductDetails product={product} cartApi={cartApi} wishlistApi={wishlistApi} setActivePage={setActivePage}/>}
+
       <Footer setActivePage={setActivePage}/>
     </div>
   )

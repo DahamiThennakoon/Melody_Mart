@@ -2,6 +2,7 @@ import { Router } from 'express';
 import Order from '../models/Order';
 import Instrument from '../models/Instruments';
 import { requireAuth } from '../middleware/auth';
+import { isValidReceipt } from '../utils/receipt';
 
 const router = Router();
 
@@ -37,7 +38,7 @@ const isText = (value: unknown, max: number): value is string =>
 
 // Place an order (logged-in users only)
 router.post('/', requireAuth, async (req, res) => {
-  const { items, fullName, phone, address, city, paymentMethod, expectedTotal } = req.body ?? {};
+  const { items, fullName, phone, address, city, paymentMethod, receipt, expectedTotal } = req.body ?? {};
 
   const validItems =
     Array.isArray(items) && items.length > 0 && items.length <= 50 &&
@@ -55,6 +56,11 @@ router.post('/', requireAuth, async (req, res) => {
     !['card', 'bank'].includes(paymentMethod)
   ) {
     res.status(400).json({ message: 'Please check the order details' });
+    return;
+  }
+
+  if (paymentMethod === 'bank' && !isValidReceipt(receipt)) {
+    res.status(400).json({ message: 'Please attach a JPG, PNG or PDF receipt (max 5MB)' });
     return;
   }
 
@@ -94,6 +100,7 @@ router.post('/', requireAuth, async (req, res) => {
       address: address.trim(),
       city: city.trim(),
       paymentMethod,
+      receipt: paymentMethod === 'bank' ? receipt : undefined,
     });
 
     res.status(201).json({ id: order.id, total, status: order.status });

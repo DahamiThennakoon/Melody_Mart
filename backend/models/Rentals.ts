@@ -13,6 +13,7 @@ export interface IRental extends Document {
   totalRent: number;
   advancePaid: number; // advance amount that is due
   paymentMethod: 'card' | 'bank';
+  receipt?: string; // bank transfer receipt
   status: 'pending' | 'confirmed' | 'cancelled';
 }
 
@@ -30,6 +31,7 @@ const rentalSchema = new Schema<IRental>(
     totalRent: { type: Number, required: true },
     advancePaid: { type: Number, required: true },
     paymentMethod: { type: String, enum: ['card', 'bank'], required: true },
+    receipt: { type: String, select: false }, // large and private, so not loaded by default
     status: { type: String, enum: ['pending', 'confirmed', 'cancelled'], default: 'pending' },
   },
   { timestamps: true }

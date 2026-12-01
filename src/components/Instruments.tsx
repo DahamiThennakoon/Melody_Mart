@@ -3,6 +3,7 @@ import {Home, ChevronRight, Search, Heart, Guitar, Keyboard, Drum, Music2, Wind,
 import {assets, instrumentsData} from '../assets/assets'
 import type { WishlistApi } from '../hooks/useWishlist';
 import type { CartApi } from '../hooks/useCart';
+import type { Product } from './ProductDetails';
 
 {/*category list*/}
 const categories = [
@@ -15,11 +16,11 @@ const categories = [
   { name: 'Others', icon: Music },
 ];
 
-const Instruments = ({ initialCategory, wishlistApi, cartApi }: { initialCategory:string; wishlistApi: WishlistApi; cartApi: CartApi }) => {
+const Instruments = ({ initialCategory, initialSearch, wishlistApi, cartApi, onView }: { initialCategory:string; initialSearch:string; wishlistApi: WishlistApi; cartApi: CartApi; onView: (product: Product) => void }) => {
   const { addToCart, getQty } = cartApi;
   // filter, sort and wishlist
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [maxPrice, setMaxPrice] = useState(500000);
   const [sortBy, setSortBy] = useState('popularity');
   const { toggleWishlist, isLiked } = wishlistApi; // shared wishlist from App.tsx
@@ -79,21 +80,21 @@ const Instruments = ({ initialCategory, wishlistApi, cartApi }: { initialCategor
       <div className="max-w-7xl mx-auto px-6 lg:px-16 py-8 flex flex-col lg:flex-row gap-8">
         
         {/*left side : categories and price range*/}
-        <aside className="w-full lg:w-64 shrink-0 space-y-8 lg:sticky lg:top-4 lg:self-start">
+        <aside className="w-full lg:w-64 shrink-0 space-y-4 lg:space-y-8 lg:sticky lg:top-4 lg:self-start">
           {/* Categories */}
           <div>
             <h3 className="text-base font-bold text-gray-900 border-l-4 border-purple-600 pl-2.5 mb-4">
               Categories
             </h3>
-            <ul className="space-y-1.5">
+            <ul className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
               {categories.map((cat) => {
                 const Icon = cat.icon;
                 const isActive = selectedCategory === cat.name;
                 return (
-                  <li key={cat.name}>
+                  <li key={cat.name} className="shrink-0">
                     <button
                       onClick={() => setSelectedCategory(cat.name)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
+                      className={`lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
                         isActive
                           ? 'bg-purple-100 text-purple-700 font-semibold'
                           : 'text-gray-600 hover:bg-gray-100'
@@ -171,15 +172,21 @@ const Instruments = ({ initialCategory, wishlistApi, cartApi }: { initialCategor
             </div>
           </div>
 
+          {filteredInstruments.length === 0 && (
+            <p className="text-center text-sm text-gray-500 py-12">No instruments found.</p>
+          )}
+
           {/*item card grid*/}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
             {filteredInstruments.map((item, index) => {
               const itemId = item.id ?? index;
               const wishKey = `inst-${itemId}`;
+              const view = () =>
+                onView({ key: wishKey, name: item.name, price: item.price, oldPrice: item.oldPrice, image: item.image, category: item.category, maxQty: 10, from: 'Instruments' });
               return (
                 <div
                   key={itemId}
-                  className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between relative"
+                  className="bg-white min-w-0 rounded-2xl border border-gray-100 p-3 lg:p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between relative"
                 >
                   {/* Popular Badge */}
                   {item.popular && (
@@ -203,7 +210,7 @@ const Instruments = ({ initialCategory, wishlistApi, cartApi }: { initialCategor
                   </button>
 
                   {/* Product Image*/}
-                  <div className="h-36 flex items-center justify-center my-3 overflow-hidden rounded-lg">
+                  <div onClick={view} className="h-36 flex items-center justify-center my-3 overflow-hidden rounded-lg cursor-pointer">
                     <img
                       src={item.image}
                       alt={item.name}
@@ -214,7 +221,9 @@ const Instruments = ({ initialCategory, wishlistApi, cartApi }: { initialCategor
                   {/* Card Bottom Info & Add to Cart Button */}
                   <div>
                     <h2 className="text-sm font-bold text-gray-900 truncate">
-                      {item.name}
+                      <button onClick={view} className="max-w-full truncate hover:text-purple-700 cursor-pointer">
+                        {item.name}
+                      </button>
                     </h2>
 
                     <div className="flex items-baseline gap-2 mt-1">

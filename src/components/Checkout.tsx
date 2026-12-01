@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import PaymentStep, { type PaymentMethod } from './PaymentStep';
 import type { CartApi } from '../hooks/useCart';
 import { placeOrder } from '../hooks/useOrders';
+import fileToDataUrl from '../hooks/fileToDataUrl';
 import { assets } from '../assets/assets';
 
 interface CheckoutProps {
@@ -35,7 +36,7 @@ const Checkout = ({ cartApi, setActivePage, token }: CheckoutProps) => {
   };
 
   // Save the order in the database. The cart is cleared only if it succeeds
-  const handleComplete = async (method: PaymentMethod) => {
+  const handleComplete = async (method: PaymentMethod, receipt: File | null) => {
     if (!token) return;
     setSaving(true);
     setError('');
@@ -46,6 +47,7 @@ const Checkout = ({ cartApi, setActivePage, token }: CheckoutProps) => {
           items: cart.map(({ key, qty }) => ({ key, qty })),
           expectedTotal: total,
           paymentMethod: method,
+          receipt: receipt ? await fileToDataUrl(receipt) : undefined,
         },
         token
       );
@@ -74,7 +76,7 @@ const Checkout = ({ cartApi, setActivePage, token }: CheckoutProps) => {
             Thank you, {details.fullName}. Total: <strong>Rs. {order.total.toLocaleString()}</strong>
           </p>
           <p className="text-sm text-gray-600">
-            {order.method === 'bank' ? 'Receipt attached, pending verification.' : 'Card payment (demo, not charged).'}
+            {order.method === 'bank' ? 'Receipt uploaded, pending verification.' : 'Card payment (demo, not charged).'}
           </p>
           <button
             onClick={() => setActivePage('MyOrders')}

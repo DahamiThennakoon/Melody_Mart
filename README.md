@@ -2,14 +2,33 @@
 
 A web application to **buy, sell and rent musical instruments**.
 
+## Screenshots
+
+| Home | Buy & Sell |
+|---|---|
+| ![Home](screenshots/home.png) | ![Buy and Sell](screenshots/buy-sell.png) |
+
+| Rental Form | Admin Dashboard |
+|---|---|
+| ![Rental form](screenshots/rental.png) | ![Admin dashboard](screenshots/admin.png) |
+
+### Mobile View
+
+<img src="screenshots/mobile.png" alt="Mobile view" width="300">
+
 ## Features
 
 - **Accounts:** register and log in. One account can both buy and sell
-- **Instruments:** browse by category, search, filter by price and sort
+- **Instruments:** browse by category, filter by price and sort
+- **Search:** search instruments from the header
+- **Product details:** large photo, price and description
 - **Buy & Sell:** list your own used instrument with a photo
+- **My Listings:** edit or delete your own unsold listings
 - **Rentals:** book by date, see booked dates, 30% advance, cancel a booking
 - **Shopping:** wishlist, cart, checkout and order history
+- **Bank transfer:** upload a receipt, which the admin can view
 - **Admin dashboard:** confirm or reject orders and rentals
+- **Responsive design:** works on desktop and mobile
 
 > **Note:** payments are in demo mode. No real money is charged.
 
@@ -75,6 +94,9 @@ Open the address shown in the terminal (usually `http://localhost:5173`).
 | POST | `/api/auth/login` | Public | Log in and get a token |
 | GET | `/api/instruments` | Public | List instruments |
 | POST | `/api/instruments` | User | List an instrument for sale |
+| GET | `/api/instruments/mine` | User | My listings |
+| PATCH | `/api/instruments/:id` | User | Edit my listing |
+| DELETE | `/api/instruments/:id` | User | Delete my listing |
 | GET | `/api/rentals/booked/:itemId` | Public | Booked dates of an item |
 | POST | `/api/rentals` | User | Book a rental |
 | GET | `/api/rentals/mine` | User | My rentals |
@@ -84,16 +106,36 @@ Open the address shown in the terminal (usually `http://localhost:5173`).
 | GET | `/api/orders/sold` | Public | Keys of sold items |
 | GET | `/api/orders/mine` | User | My orders |
 | GET | `/api/admin/orders` | Admin | All orders |
-| GET | `/api/admin/rentals` | Admin | All rentals (NIC masked) |
+| GET | `/api/admin/orders/:id/receipt` | Admin | Receipt of an order |
 | PATCH | `/api/admin/orders/:id` | Admin | Confirm or cancel an order |
+| GET | `/api/admin/rentals` | Admin | All rentals (NIC masked) |
+| GET | `/api/admin/rentals/:id/receipt` | Admin | Receipt of a rental |
 | PATCH | `/api/admin/rentals/:id` | Admin | Confirm or cancel a rental |
 
 Protected endpoints need the header `Authorization: Bearer <token>`.
+
+## Database
+
+| Collection | Stores |
+|---|---|
+| `users` | Accounts and roles |
+| `instruments` | Items listed by users |
+| `rentals` | Rental bookings |
+| `orders` | Checkout orders |
+
+## Security
+
+- Passwords are hashed with bcrypt
+- JWT authentication, with admin-only routes
+- Prices are calculated on the server
+- Users can edit only their own listings
+- Receipt files are checked for type and size
 
 ## Project Structure
 
 ```
 Melody_Mart/
+├── screenshots/    # Images used in this README
 ├── src/            # React frontend
 │   ├── assets/
 │   ├── components/
@@ -102,6 +144,7 @@ Melody_Mart/
 │   ├── middleware/
 │   ├── models/
 │   ├── routes/
+│   ├── utils/
 │   └── server.ts
 └── README.md
 ```
@@ -109,9 +152,9 @@ Melody_Mart/
 ## Future Improvements
 
 - Online card payments (PayHere sandbox)
-- Edit and delete my listings
-- Upload bank transfer receipts
-- Product details page
+- Rate limiting on login and stricter CORS
+- Docker setup and CI pipeline
+- Automated tests
 - Deploy the application
 
 ## Author

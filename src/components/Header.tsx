@@ -1,7 +1,7 @@
 const Header = ({ setActivePage }: { setActivePage: (page: string) => void }) => {
   return (
     <header>
-      <div className='min-h-screen bg-cover bg-center flex items-center w-full' style={{ backgroundImage: "url('/header.png')" }} id='Header'>
+      <div className='min-h-[460px] md:min-h-screen bg-cover bg-[position:75%_bottom] md:bg-center flex items-center w-full' style={{ backgroundImage: "url('/header.png')" }} id='Header'>
         <div className='container mx-auto px-6 md:px-20 lg:px-32 text-white'>
           <h1 className='text-5xl md:text-7xl font-semibold max-w-2xl'>
             Explore the <span className='text-purple-400'>music</span>

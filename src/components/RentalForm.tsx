@@ -3,6 +3,7 @@ import { X, Calendar, User, Phone, CreditCard, ShieldCheck } from 'lucide-react'
 import PaymentStep, { type PaymentMethod } from './PaymentStep';
 import {bookedDates} from '../assets/assets'
 import { fetchBooked, type RentalsApi } from '../hooks/useRentals';
+import fileToDataUrl from '../hooks/fileToDataUrl';
 
 interface Instrument {
   id: number;
@@ -75,7 +76,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
   };
 
   // Save the booking in the database
-  const handlePayment = async (selectedMethod: PaymentMethod) => {
+  const handlePayment = async (selectedMethod: PaymentMethod, receipt: File | null) => {
     setSaving(true);
     setError('');
     try {
@@ -87,6 +88,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
         startDate,
         days,
         paymentMethod: selectedMethod,
+        receipt: receipt ? await fileToDataUrl(receipt) : undefined,
       });
       setMethod(selectedMethod);
       setStep('success');
@@ -130,7 +132,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
               <p><strong>Start Date:</strong> {startDate}</p>
               <p><strong>NIC Number:</strong> ****{nic.slice(-4)}</p>
               <p><strong>Advance:</strong> Rs. {advanceAmount.toLocaleString()}</p>
-              <p><strong>Payment:</strong> {method === 'bank' ? 'Receipt attached, pending verification' : 'Card (demo, not charged)'}</p>
+              <p><strong>Payment:</strong> {method === 'bank' ? 'Receipt uploaded, pending verification' : 'Card (demo, not charged)'}</p>
             </div>
             <button
               onClick={onClose}

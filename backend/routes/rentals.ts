@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
 import Rental from '../models/Rentals';
 import { requireAuth, requireAdmin } from '../middleware/auth';
+import { isValidReceipt } from '../utils/receipt';
 
 const router = Router();
 
@@ -14,7 +15,7 @@ const items: Record<number, { name: string; pricePerWeek: number }> = {
 
 // Create a rental booking
 router.post('/', requireAuth, async (req, res) => {
-  const { itemId, customerName, phone, nic, startDate, days, paymentMethod } = req.body ?? {};
+  const { itemId, customerName, phone, nic, startDate, days, paymentMethod, receipt } = req.body ?? {};
   const item = items[itemId];
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Colombo' });
   const start = new Date(`${startDate}T00:00:00Z`);
@@ -30,6 +31,11 @@ router.post('/', requireAuth, async (req, res) => {
     !['card', 'bank'].includes(paymentMethod)
   ) {
     res.status(400).json({ message: 'Please check the rental details' });
+    return;
+  }
+
+  if (paymentMethod === 'bank' && !isValidReceipt(receipt)) {
+    res.status(400).json({ message: 'Please attach a JPG, PNG or PDF receipt (max 5MB)' });
     return;
   }
 
@@ -63,6 +69,7 @@ router.post('/', requireAuth, async (req, res) => {
       totalRent,
       advancePaid: Math.round(totalRent * 0.3),
       paymentMethod,
+      receipt: paymentMethod === 'bank' ? receipt : undefined,
     });
 
     res.status(201).json({ id: rental.id, endDate, totalRent, status: rental.status });

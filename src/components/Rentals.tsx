@@ -47,23 +47,23 @@ const Rentals = ({ setActivePage, rentalsApi }: RentalsProps) => {
           </aside>
 
           {/*rental cards*/}
-          <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-5">
             {rentalsData.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                className="bg-white rounded-2xl border border-gray-100 min-w-0 p-2.5 lg:p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between"
               >
-                <div className="h-44 flex items-center justify-center mb-3">
+                <div className="h-24 lg:h-44 flex items-center justify-center mb-3">
                   <img src={item.image} alt={item.name} className="h-full w-full object-contain hover:scale-105 transition duration-300" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-gray-900">{item.name}</h2>
-                  <p className="mt-1 text-xs text-gray-500">
-                    <span className="text-base font-bold text-purple-700">Rs. {item.pricePerWeek.toLocaleString()}</span> / week
+                  <h2 className="text-xs lg:text-sm truncate font-bold text-gray-900">{item.name}</h2>
+                  <p className="mt-1 text-[10px] lg:text-xs text-gray-500">
+                    <span className="text-sm lg:text-base font-bold text-purple-700">Rs. {item.pricePerWeek.toLocaleString()}</span> / week
                   </p>
                   <button
                     onClick={() => setSelectedId(item.id)}
-                    className="mt-3 w-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer shadow-sm"
+                    className="mt-3 bg-purple-600 hover:bg-purple-700 text-white text-[11px] lg:text-xs w-full font-semibold py-2.5 rounded-full transition cursor-pointer shadow-sm"
                   >
                     Rent Now
                   </button>

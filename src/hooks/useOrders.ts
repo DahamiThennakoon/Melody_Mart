@@ -21,6 +21,7 @@ export interface NewOrder {
   address: string;
   city: string;
   paymentMethod: 'card' | 'bank';
+  receipt?: string;
 }
 
 const request = async (path: string, token: string | null, options: RequestInit = {}) => {

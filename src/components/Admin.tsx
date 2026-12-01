@@ -65,6 +65,17 @@ const Admin = ({ token, user, setActivePage }: AdminProps) => {
     error: '',
   });
   const isAdmin = user?.role === 'admin';
+  const [receipt, setReceipt] = useState<string | null>(null);
+
+  const viewReceipt = async (id: string) => {
+    if (!token) return;
+    try {
+      const result: { receipt: string } = await request(`/${tab}/${id}/receipt`, token);
+      setReceipt(result.receipt);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Could not load the receipt');
+    }
+  };
 
   useEffect(() => {
     if (!token || !isAdmin) return;
@@ -166,6 +177,15 @@ const Admin = ({ token, user, setActivePage }: AdminProps) => {
                 </>
               )}
 
+              {r.paymentMethod === 'bank' && (
+                <button
+                  onClick={() => viewReceipt(r._id)}
+                  className="text-xs font-semibold text-purple-700 underline cursor-pointer"
+                >
+                  View Receipt
+                </button>
+              )}
+
               {r.status !== 'cancelled' && (
                 <div className="flex gap-3 pt-2">
                   {r.status === 'pending' && (
@@ -188,6 +208,27 @@ const Admin = ({ token, user, setActivePage }: AdminProps) => {
           ))
         )}
       </div>
+
+      {/* Receipt popup */}
+      {receipt && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-5 max-w-lg w-full space-y-4 text-center">
+            {receipt.startsWith('data:image/') ? (
+              <img src={receipt} alt="Payment receipt" className="max-h-[65vh] mx-auto object-contain" />
+            ) : (
+              <a href={receipt} download="receipt.pdf" className="block text-sm font-semibold text-purple-700 underline">
+                Download PDF receipt
+              </a>
+            )}
+            <button
+              onClick={() => setReceipt(null)}
+              className="bg-purple-600 text-white text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -26,6 +26,7 @@ export interface NewRental {
   startDate: string;
   days: number;
   paymentMethod: 'card' | 'bank';
+  receipt?: string;
 }
 
 // How a rental looks when it comes from the database

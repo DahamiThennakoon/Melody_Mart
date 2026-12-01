@@ -5,6 +5,7 @@ import { heroImages, buySellData } from '../assets/pagesData';
 import useListings, { resizeImage } from '../hooks/useListings';
 import type { WishlistApi } from '../hooks/useWishlist';
 import type { CartApi } from '../hooks/useCart';
+import type { Product } from './ProductDetails';
 import { useSoldKeys } from '../hooks/useOrders';
 import { MapPin } from 'lucide-react';
 
@@ -29,9 +30,10 @@ interface BuySellProps {
   wishlistApi: WishlistApi;
   cartApi: CartApi;
   token: string | null;
+  onView: (product: Product) => void;
 }
 
-const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) => {
+const BuySell = ({ setActivePage, wishlistApi, cartApi, token, onView }: BuySellProps) => {
   const { addToCart, getQty } = cartApi;
   // Shared wishlist from App.tsx
   const { toggleWishlist, isLiked } = wishlistApi;
@@ -39,7 +41,6 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('newest');
-  const [openId, setOpenId] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const { listings, loading, error, addListing } = useListings(token);
   const soldKeys = useSoldKeys();
@@ -122,6 +123,14 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
     }
   };
 
+  // Open the details page of one item
+  const view = (item: (typeof allItems)[number]) =>
+    onView({
+      key: `buy-${item.id}`, name: item.name, price: item.price, image: item.image, maxQty: 1,
+      category: item.category, description: item.description,
+      condition: item.condition || 'Pre-Owned', location: item.location || 'Sri Lanka', from: 'BuySell',
+    });
+
   const tabClass = (name: 'buy' | 'sell') =>
     `flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition cursor-pointer ${
       tab === name ? 'bg-purple-600 text-white' : 'text-gray-700 hover:bg-purple-200'
@@ -156,12 +165,12 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
               <h3 className="text-base font-bold text-gray-900 border-l-4 border-purple-600 pl-2.5 mb-4">
                 Categories
               </h3>
-              <ul className="space-y-1.5">
+              <ul className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
                 {categories.map(({ name, icon: Icon }) => (
-                  <li key={name}>
+                  <li key={name} className="shrink-0">
                     <button
                       onClick={() => setSelectedCategory(name)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
+                      className={`lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
                         selectedCategory === name
                           ? 'bg-purple-100 text-purple-700 font-semibold'
                           : 'text-gray-600 hover:bg-gray-100'
@@ -206,11 +215,11 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
                 <p className="text-center text-sm text-gray-500 py-12">No instruments found.</p>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
                 {filtered.map((item) => (
                   <div
                     key={item.id}
-                    className="relative bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between"
+                    className="relative bg-white min-w-0 rounded-2xl border border-gray-100 p-3 lg:p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between"
                   >
                     <span className="absolute top-3.5 left-3.5 bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full z-10">
                       {item.condition || 'Pre-Owned'}
@@ -223,7 +232,7 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
                     >
                       <Heart className={`w-5 h-5 ${isLiked(`buy-${item.id}`) ? 'fill-red-500 text-red-500' : ''}`} />
                     </button>
-                    <div className="h-36 flex items-center justify-center my-3">
+                    <div onClick={() => view(item)} className="h-36 flex items-center justify-center my-3 cursor-pointer">
                       <img src={item.image} alt={item.name} className="h-full w-full object-contain hover:scale-105 transition duration-300" />
                     </div>
                     <div>
@@ -233,17 +242,11 @@ const BuySell = ({ setActivePage, wishlistApi, cartApi, token }: BuySellProps) =
                         <span>{item.location || 'Sri Lanka'}</span>
                       </p>
                       <p className="text-sm font-bold text-purple-700 mt-1">Rs. {item.price.toLocaleString()}</p>
-                      {openId === item.id && (
-                        <div className="text-xs text-gray-500 mt-1">
-                          <p>Category: {item.category}</p>
-                          {item.description && <p className="mt-1 break-words">{item.description}</p>}
-                        </div>
-                      )}
                       <button
-                        onClick={() => setOpenId(openId === item.id ? null : item.id)}
+                        onClick={() => view(item)}
                         className="mt-3 w-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 rounded-full transition cursor-pointer"
                       >
-                        {openId === item.id ? 'Hide Details' : 'View Details'}
+                        View Details
                       </button>
                       {/* Only one unit is available for each listing */}
                       <button
