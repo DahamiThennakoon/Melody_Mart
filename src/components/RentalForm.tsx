@@ -4,6 +4,7 @@ import PaymentStep, { type PaymentMethod } from './PaymentStep';
 import {bookedDates} from '../assets/assets'
 import { fetchBooked, type RentalsApi } from '../hooks/useRentals';
 import fileToDataUrl from '../hooks/fileToDataUrl';
+import PayNowButton from './PayNowButton';
 
 interface Instrument {
   id: number;
@@ -28,6 +29,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
   const [method, setMethod] = useState<PaymentMethod>('card');
 
   const [saving, setSaving] = useState(false);
+  const [rentalId, setRentalId] = useState('');
   const [error, setError] = useState('');
   const [serverBookings, setServerBookings] = useState<{ itemId: number; start: string; end: string }[]>([]);
   const itemId = instrument?.id;
@@ -80,7 +82,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
     setSaving(true);
     setError('');
     try {
-      await rentalsApi.addRental({
+      const id = await rentalsApi.addRental({
         itemId: instrument.id,
         customerName: fullName,
         phone,
@@ -90,6 +92,7 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
         paymentMethod: selectedMethod,
         receipt: receipt ? await fileToDataUrl(receipt) : undefined,
       });
+      setRentalId(id);
       setMethod(selectedMethod);
       setStep('success');
     } catch (err) {
@@ -132,8 +135,9 @@ const RentalForm = ({ instrument, onClose, rentalsApi }: RentFormProps) => {
               <p><strong>Start Date:</strong> {startDate}</p>
               <p><strong>NIC Number:</strong> ****{nic.slice(-4)}</p>
               <p><strong>Advance:</strong> Rs. {advanceAmount.toLocaleString()}</p>
-              <p><strong>Payment:</strong> {method === 'bank' ? 'Receipt uploaded, pending verification' : 'Card (demo, not charged)'}</p>
+              <p><strong>Payment:</strong> {method === 'bank' ? 'Receipt uploaded, pending verification' : 'Card, complete it below'}</p>
             </div>
+            {method === 'card' && <PayNowButton type="rental" id={rentalId} token={rentalsApi.token} />}
             <button
               onClick={onClose}
               className="mt-4 w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm cursor-pointer"

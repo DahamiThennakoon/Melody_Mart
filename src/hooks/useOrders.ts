@@ -10,6 +10,7 @@ export interface Order {
   city: string;
   paymentMethod: 'card' | 'bank';
   status: 'pending' | 'confirmed' | 'cancelled';
+  paymentStatus?: 'unpaid' | 'paid' | 'failed' | 'chargedback';
   createdAt: string;
 }
 

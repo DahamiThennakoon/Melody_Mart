@@ -4,6 +4,7 @@ import PaymentStep, { type PaymentMethod } from './PaymentStep';
 import type { CartApi } from '../hooks/useCart';
 import { placeOrder } from '../hooks/useOrders';
 import fileToDataUrl from '../hooks/fileToDataUrl';
+import PayNowButton from './PayNowButton';
 import { assets } from '../assets/assets';
 
 interface CheckoutProps {
@@ -20,7 +21,7 @@ const Checkout = ({ cartApi, setActivePage, token }: CheckoutProps) => {
   const [step, setStep] = useState<'details' | 'payment' | 'success'>('details');
   const [details, setDetails] = useState({ fullName: '', phone: '', address: '', city: '' });
   // Keep the order summary, because the cart is cleared after payment
-  const [order, setOrder] = useState<{ total: number; method: PaymentMethod } | null>(null);
+  const [order, setOrder] = useState<{ id: string; total: number; method: PaymentMethod } | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -51,7 +52,7 @@ const Checkout = ({ cartApi, setActivePage, token }: CheckoutProps) => {
         },
         token
       );
-      setOrder({ total: saved.total, method });
+      setOrder({ id: saved.id, total: saved.total, method });
       clearCart();
       setStep('success');
     } catch (err) {
@@ -76,8 +77,9 @@ const Checkout = ({ cartApi, setActivePage, token }: CheckoutProps) => {
             Thank you, {details.fullName}. Total: <strong>Rs. {order.total.toLocaleString()}</strong>
           </p>
           <p className="text-sm text-gray-600">
-            {order.method === 'bank' ? 'Receipt uploaded, pending verification.' : 'Card payment (demo, not charged).'}
+            {order.method === 'bank' ? 'Receipt uploaded, pending verification.' : 'Complete your card payment below.'}
           </p>
+          {order.method === 'card' && <PayNowButton type="order" id={order.id} token={token} />}
           <button
             onClick={() => setActivePage('MyOrders')}
             className="w-full py-3 rounded-xl border border-purple-600 text-purple-700 text-sm font-semibold cursor-pointer"

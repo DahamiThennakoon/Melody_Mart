@@ -1,5 +1,6 @@
 import { Package } from 'lucide-react';
 import { useMyOrders } from '../hooks/useOrders';
+import PayNowButton from './PayNowButton';
 
 interface MyOrdersProps {
   token: string | null;
@@ -58,8 +59,12 @@ const MyOrders = ({ token, setActivePage }: MyOrdersProps) => {
                 </div>
                 <p className="text-xs text-gray-500">
                   Deliver to: {order.address}, {order.city} •{' '}
-                  {order.paymentMethod === 'bank' ? 'Bank transfer (to be verified)' : 'Card (demo)'}
+                  {order.paymentMethod === 'bank' ? 'Bank transfer (to be verified)' : `Card: ${order.paymentStatus ?? 'unpaid'}`}
                 </p>
+                {order.paymentMethod === 'card' && order.status !== 'cancelled' &&
+                  (order.paymentStatus ?? 'unpaid') !== 'paid' && order.paymentStatus !== 'chargedback' && (
+                    <PayNowButton type="order" id={order._id} token={token} />
+                  )}
               </div>
             ))}
           </div>

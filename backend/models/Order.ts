@@ -11,6 +11,7 @@ export interface IOrder extends Document {
   city: string;
   paymentMethod: 'card' | 'bank';
   receipt?: string; // bank transfer receipt
+  paymentStatus: 'unpaid' | 'paid' | 'failed' | 'chargedback'; // card payments only
   status: 'pending' | 'confirmed' | 'cancelled';
 }
 
@@ -35,6 +36,7 @@ const orderSchema = new Schema<IOrder>(
     paymentMethod: { type: String, enum: ['card', 'bank'], required: true },
     receipt: { type: String, select: false }, // large and private, so not loaded by default
     status: { type: String, enum: ['pending', 'confirmed', 'cancelled'], default: 'pending' },
+    paymentStatus: { type: String, enum: ['unpaid', 'paid', 'failed', 'chargedback'], default: 'unpaid' },
   },
   { timestamps: true }
 );

@@ -68,7 +68,7 @@ const PaymentStep = ({ amount, label = 'Advance to pay', onBack, onComplete }: P
 
       {method === 'card' ? (
         <p className="text-xs text-gray-600 bg-gray-50 rounded-xl p-4">
-          Demo mode: no money is charged. Card details will be entered on the payment gateway page.
+          PayHere test mode: no real money is charged. First confirm, then click Pay Now to enter test card details in the PayHere window.
         </p>
       ) : (
         <div className="space-y-3">
@@ -96,7 +96,7 @@ const PaymentStep = ({ amount, label = 'Advance to pay', onBack, onComplete }: P
         onClick={handlePay}
         className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold text-sm shadow-lg cursor-pointer"
       >
-        {method === 'card' ? 'Pay with Card' : 'Submit Receipt'}
+        {method === 'card' ? 'Confirm and Continue' : 'Submit Receipt'}
       </button>
     </div>
   );

@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 import { rentalsData } from '../assets/pagesData';
 import type { RentalsApi } from '../hooks/useRentals';
+import PayNowButton from './PayNowButton';
 
 interface MyRentalsProps {
   rentalsApi: RentalsApi;
@@ -75,8 +76,13 @@ const MyRentals = ({ rentalsApi, setActivePage }: MyRentalsProps) => {
                     <p><strong>Return:</strong> {r.endDate}</p>
                     <p><strong>Total:</strong> Rs. {r.total.toLocaleString()}</p>
                     <p><strong>Advance:</strong> Rs. {r.advance.toLocaleString()}</p>
-                    <p><strong>Payment:</strong> {r.method === 'bank' ? 'Bank transfer (to be verified)' : 'Card (demo)'}</p>
+                    <p><strong>Payment:</strong> {r.method === 'bank' ? 'Bank transfer (to be verified)' : `Card: ${r.paymentStatus ?? 'unpaid'}`}</p>
                   </div>
+                  {r.method === 'card' && (r.paymentStatus ?? 'unpaid') !== 'paid' && r.paymentStatus !== 'chargedback' && (
+                    <div className="mt-4">
+                      <PayNowButton type="rental" id={r.id} token={rentalsApi.token} />
+                    </div>
+                  )}
                   <button
                     onClick={() => handleCancel(r.id)}
                     className="mt-4 text-xs font-semibold text-red-600 border border-red-200 hover:bg-red-50 px-5 py-2 rounded-full cursor-pointer"

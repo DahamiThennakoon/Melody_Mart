@@ -15,6 +15,7 @@ export interface Rental {
   advance: number;
   method: 'card' | 'bank';
   status: 'pending' | 'confirmed' | 'cancelled';
+  paymentStatus?: 'unpaid' | 'paid' | 'failed' | 'chargedback';
 }
 
 // What the form sends (the server calculates the prices)
@@ -43,6 +44,7 @@ interface ApiRental {
   advancePaid: number;
   paymentMethod: 'card' | 'bank';
   status: Rental['status'];
+  paymentStatus?: Rental['paymentStatus'];
 }
 
 const request = async (path: string, token: string | null, options: RequestInit = {}) => {
@@ -80,6 +82,7 @@ const toRental = (r: ApiRental): Rental => ({
   advance: r.advancePaid,
   method: r.paymentMethod,
   status: r.status,
+  paymentStatus: r.paymentStatus,
 });
 
 const useRentals = (token: string | null) => {
@@ -118,8 +121,9 @@ const useRentals = (token: string | null) => {
   const isCurrent = token !== null && data.owner === token;
 
   const addRental = async (rental: NewRental) => {
-    await request('', token, { method: 'POST', body: JSON.stringify(rental) });
+    const saved: { id: string } = await request('', token, { method: 'POST', body: JSON.stringify(rental) });
     setVersion((v) => v + 1);
+    return saved.id;
   };
 
   const cancelRental = async (id: string) => {
@@ -132,6 +136,8 @@ const useRentals = (token: string | null) => {
     error: isCurrent ? data.error : '',
     loading: token !== null && !isCurrent,
     isLoggedIn: token !== null,
+    token,
+    reload: () => setVersion((v) => v + 1),
     addRental,
     cancelRental,
   };

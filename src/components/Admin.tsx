@@ -11,6 +11,7 @@ interface AdminRecord {
   status: Status;
   phone: string;
   paymentMethod: 'card' | 'bank';
+  paymentStatus?: string;
   createdAt: string;
   // order fields
   fullName?: string;
@@ -158,7 +159,7 @@ const Admin = ({ token, user, setActivePage }: AdminProps) => {
               </div>
               <p className="text-gray-500">
                 {new Date(r.createdAt).toLocaleDateString('en-CA')} • {r.phone} •{' '}
-                {r.paymentMethod === 'bank' ? 'Bank transfer' : 'Card (demo)'}
+                {r.paymentMethod === 'bank' ? 'Bank transfer' : `Card: ${r.paymentStatus ?? 'unpaid'}`}
               </p>
 
               {tab === 'orders' ? (

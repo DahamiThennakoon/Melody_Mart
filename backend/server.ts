@@ -10,6 +10,7 @@ import rentalRoutes from './routes/rentals';
 import instrumentRoutes from './routes/instruments';
 import orderRoutes from './routes/orders';
 import adminRoutes from './routes/admin';
+import paymentRoutes from './routes/payments';
 
 dotenv.config();
 
@@ -21,6 +22,7 @@ app.use('/api/rentals', rentalRoutes);
 app.use('/api/instruments', instrumentRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // MongoDB Connection
 const mongoUri = process.env.MONGO_URI || '';
