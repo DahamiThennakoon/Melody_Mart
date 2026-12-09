@@ -31,7 +31,7 @@ A web application to **buy, sell and rent musical instruments**.
 - **Admin dashboard:** confirm or reject orders and rentals
 - **Responsive design:** works on desktop and mobile
 
-> **Note:** this is a university project. Card payments use the PayHere **sandbox** (test mode), so no real money is charged. End-to-end testing of the PayHere flow is still pending.
+> **Note:** this is a university project. Card payments use the PayHere **sandbox** (test mode), so no real money is charged. The PayHere checkout works with the sandbox test cards. Updating the payment status to `paid` needs a public URL for PayHere's confirmation (see [Set up card payments](#4-set-up-card-payments-optional)) and has not been tested yet.
 
 ## Tech Stack
 
@@ -94,7 +94,7 @@ The rest of the app works without this step.
    PAYHERE_MERCHANT_SECRET=your_merchant_secret
    PUBLIC_API_URL=http://localhost:5000
    ```
-5. PayHere cannot send payment results to `localhost`. To see the status change to `paid`, run `ngrok http 5000` and set `PUBLIC_API_URL` to the HTTPS address it shows. Stop ngrok after testing
+5. PayHere cannot send payment results to `localhost`, so on its own the payment succeeds in the PayHere window but the status stays `unpaid`. To let the status change to `paid`, run `ngrok http 5000` and set `PUBLIC_API_URL` to the HTTPS address it shows. Stop ngrok after testing
 6. Restart the backend
 
 Use only the [PayHere test cards](https://support.payhere.lk/sandbox-and-testing). Never enter a real card, and never commit `backend/.env`.
@@ -175,11 +175,11 @@ Melody_Mart/
 
 ## Future Improvements
 
-- Complete end-to-end testing of PayHere sandbox payments
+- Test the `paid` status end to end with a public URL
 - Rate limiting on login and stricter CORS
 - Docker setup and CI pipeline
 - Automated tests
-- Deploy the application
+- Deploy the application, so PayHere can confirm payments without ngrok
 
 ## Author
 
