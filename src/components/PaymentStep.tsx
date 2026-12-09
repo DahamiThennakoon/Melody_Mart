@@ -68,7 +68,7 @@ const PaymentStep = ({ amount, label = 'Advance to pay', onBack, onComplete }: P
 
       {method === 'card' ? (
         <p className="text-xs text-gray-600 bg-gray-50 rounded-xl p-4">
-          PayHere test mode: no real money is charged. First confirm, then click Pay Now to enter test card details in the PayHere window.
+          Secure card payment by PayHere. Confirm your order, then click Pay Now to enter your card details in the PayHere window.
         </p>
       ) : (
         <div className="space-y-3">

@@ -42,7 +42,7 @@ const PayNowButton = ({ type, id, token }: PayNowButtonProps) => {
           disabled={busy}
           className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer disabled:opacity-50"
         >
-          <CreditCard className="w-4 h-4" /> {busy ? 'Opening PayHere...' : 'Pay Now (PayHere Test)'}
+          <CreditCard className="w-4 h-4" /> {busy ? 'Opening PayHere...' : 'Pay Now'}
         </button>
       )}
       {message && <p className="text-xs font-semibold text-purple-700">{message}</p>}
